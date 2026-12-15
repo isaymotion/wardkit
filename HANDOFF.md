@@ -1,11 +1,11 @@
-# Handoff — updated 2026-12-15 16:50 Manila
+# Handoff — updated 2026-12-15 16:55 Manila
 Two threads: (A) **navigation refresh rollout** across her apps (active), (B) **Ward Kit** feature work (waiting for MMWGH protocols, January 2027).
 
 ## 1. Project and audience
 - Dr. Ma. Isabella P. Navarro ("Isay"), incoming psychiatry first-year resident at Mariveles Mental Wellness and General Hospital (MMWGH), builds study/clinical web apps for residents (first, second, third years; never "PGY").
 - All apps: plain HTML/CSS/JS on GitHub Pages under **isaymotion** (https://isaymotion.github.io/<Repo>/), one shared origin, no build step.
 - **Ward Kit** `isaymotion/wardkit`: `main` = site; `dev-tools` = tests, `serve_origin.sh`, `tools/`, this file.
-- Design canvas with all mockups: https://claude.ai/artifact/CoDJBjRT2qAe6pe1qy972R (page "Ward Kit" and page "Kaplan, Stahl, DSM-5-TR").
+- Design canvas with all mockups: https://claude.ai/artifact/CoDJBjRT2qAe6pe1qy972R (pages "Ward Kit", "Kaplan, Stahl, DSM-5-TR", and "MSE, Usap Tayo, Shea, PsychInterview, MHact" = page id `five`, boards `<App>Before/<App>Home.dc.html` for MSE, UsapTayo, Shea, PsychInterview, MHAct; sticky notes f1–f5 explain each).
 
 ## 2. Fixed rules
 - Load skills **isaymotion-app-design** (+ **isaymotion-study-app** for study apps) before code. If her saved app-design skill lacks `references/components.md` §0 "Navigation standard (Dec 2026)", use `tools/isaymotion-app-design.skill` from dev-tools (unzip).
@@ -44,7 +44,10 @@ for t in legal scales discharge; do python3 /home/claude/wk-dev/tests/test_$t.py
 S=<isaymotion-app-design skill dir>; python3 $S/scripts/check_design.py <repo> --browser; python3 $S/scripts/check_sw.py <repo>; rm -rf <repo>/_qa
 # other apps: mkdir -p /tmp/o2 && cp -r <repo> /tmp/o2/<Folder> && rm -rf /tmp/o2/<Folder>/.git; (cd /tmp/o2 && python3 -m http.server 8767 &)
 # python3 /home/claude/wk-dev/tools/refresh/shots_app.py <Folder> [query]   → /tmp/shots/<Folder>_{dark,light}_{home,ch,disp,search,more}.png
+# before shots of any app: python3 wk-dev/tools/refresh/before.py <Folder>…  (390×844 @2x, light+dark)
+# five-app boards: python3 wk-dev/tools/refresh/canvas5.py → /home/claude/wk-design/project/*.dc.html; preview.py renders them locally and checks overflow
 ```
+Repos for the five: `isaymotion/MSEtrainer` (clones as msetrainer), `isaymotion/Tagalog`, `isaymotion/sheatrainer`, `isaymotion/case-psychinterview` (= PsychInterview, confirmed), `isaymotion/MHact`. (`reviewpsychinterview` is a different, older repo.)
 Ward Kit passing (v0.4.2): 10 pocket cards, ER 6; PHQ-9 13/27 Moderate, 3 trend rows; discharge 14 items, 19 links, 3/14, saved 1→0, **PESO hits 4** (tab bar adds a Discharge link); `ERR []`; only Google Fonts errors (blocked in sandbox).
 
 ## 6. Status
@@ -56,18 +59,34 @@ Ward Kit passing (v0.4.2): 10 pocket cards, ER 6; PHQ-9 13/27 Moderate, 3 trend 
 | Stahl `isaymotion/stahl` | Done **34.5.0** 2e1497e (Home, Chapters, Review, Library, More; warm-up in duo) |
 | DSM-5-TR `isaymotion/dsmvapp` | Done **60.5.0** 09cb5cb (same tabs; Today's 10 minutes in duo keeps `#home-streak`) |
 | App-design skill | Updated and sent to her twice as a .skill file (she saves it; unknown if saved). Copy on dev-tools `tools/` |
-| MSE Trainer, Usap Tayo, Shea, PsychInterview, MHact | **Not started** — need mockups + approval first |
+| MSE Trainer, Usap Tayo, Shea, PsychInterview, MHact | **Mockups done 15 Dec** (canvas page `five`), **waiting for her approval**. Nothing rolled out. Ward Kit baseline re-run clean 15 Dec (same numbers as above) |
 | Ward Kit Protocols v0.5.0 / Meds v0.6.0 | Blocked: MMWGH protocol files not received (expected January 2027) |
 | Scale sign-off (v0.3.1-style `verified:true`) | Deferred to mid-January 2027 (reminder scheduled 15 Jan 09:07, trigger `trig_01VGbqybMS5U1kjfpeDdqEtt`). Don't ask before then |
 | OpenEvidence gap check | Done; see project doc `claude/openevidence-gap-check.md` (comparison only, never into Ward Kit without MMWGH protocol) |
 
 ## 7. Next steps
-1. **Mock up the remaining five apps** (home + top bar, before vs proposed) on a new canvas page "MSE, Usap Tayo, Shea, PsychInterview, MHact". Repos: `isaymotion/MSEtrainer`, `isaymotion/Tagalog` (Usap Tayo), `isaymotion/sheatrainer`, `isaymotion/mhact`; PsychInterview's repo name is unconfirmed (ask her or use `list_repos`; she also has a second GitHub account `spotootie`). Variants per skill: MSE has a translucent top bar; Usap Tayo has no ☰ and a left rail; Shea opens search as a modal; MHact (`mh-trainer` cache, keys `mhTrainer*`) is the legal source of truth for Ward Kit — keep its hash keys and `pocket.js` unchanged.
-2. After her approval, roll out per §4, one app at a time.
+1. ~~Mock up the remaining five apps~~ Done 15 Dec. **Get her approval and answers** to the open questions:
+   - Usap Tayo: add ☰ on phones (proposed; opens the same menu as More) or keep it without?
+   - PsychInterview: tabs Home · Records · How to use · More OK? It has no router today, so hash routes must be added (biggest job of the five; the record editor's own bar stays).
+   - Short names on phones: "MSE", "Shea", "Usap Tayo", "PsychInterview" (16px), "MH Act" (manifest short_name is "MH Trainer").
+   - MHact tabs Home · Learn (#law) · Practice (#quiz) · Tools (#pocket) · More; its footer still says "Latest version October 2026" and it has no changelog/app-meta — update attribution to December 2026 in the rollout?
+   - Shea tabs become Home · Chapters · Practice · Progress · More (Menu tab removed).
+2. After her approval, roll out per §4, one app at a time. Suggested order: Shea, MSE (Companion-like shells) → Usap Tayo → MHact (different shell, keep hash keys + pocket.js) → PsychInterview.
 3. Optional: WebFetch each live `sw.js` to confirm deployed versions (wardkit-0.4.2, Kaplan 90.7.0, Stahl 34.5.0, DSM 60.5.0).
 4. January 2027: MMWGH protocols → Ward Kit Protocols v0.5.0, Meds v0.6.0, By post, Discharge clinical items.
 
+## 3b. Facts for the five (from the 15 Dec clones)
+| App | Version / sw | Storage | Tabs today | Notes |
+|---|---|---|---|---|
+| MSE `msetrainer` | 6.3.0, `mse-trainer-6.3.0` | `mse:v1:` + legacy `mse-trainer-v1`, `mse-trainer-session` | Home, Practice, Glossary, Progress, Menu | 1269 cases (56 Tagalog), 625 terms; ids #q #suggest #theme-btn #textSizeBtn #menu-btn #collapse-btn; drawer ≤999px |
+| Usap Tayo `tagalog` | 3.21.0, `usaptayo-3.21.0` (+KEEP `usaptayo-audio`) | single `usaptayo.v1` | Home, Psychiatry, Practice, Cards, More | 85 lessons, 44 psych sections, 7 cases; #gsearch #gsuggest #themeBtn; icon logo-96.png; big repo (~14k files) |
+| Shea `sheatrainer` | 11.4.0, `sheatrainer-11.4.0` | `sheatrainer:v1:` | Home, Menu, Practice, Progress | 18 chapters, 87 practice items, 19 sims, 13 drills |
+| PsychInterview `case-psychinterview` | date `December 8, 2026`, `case-mse-v48` | `psyCaseApp.v1` | none | single 631 KB index.html; top-bar #news #guide #imp #aa #theme |
+| MHact `mhact` | no app-meta; `mh-trainer-v32` | `mhTrainer`, `mhTrainerTheme`, `mhComm` | none | home shows 43 quiz, 81 cards, 4 cases, 8 SDoMH cases; #menu-toggle #app-back #app-forward #global-search #theme-toggle; no text size, no `/` key |
+
 ## 8. Pitfalls learned
+- `upload_asset` refuses files under /tmp: copy to /home/claude first.
+- Google Fonts are blocked in the sandbox, so local screenshots use fallback fonts (serif headings look like Times).
 - Shell cannot reach isaymotion.github.io; WebFetch can. Read repos by cloning. `gh api` for Pages is blocked.
 - Shallow clone is single-branch: fetch dev-tools with an explicit refspec before `worktree add`.
 - Patch scripts assert exact anchors and are not idempotent: `git checkout -- .` before re-running. Each app's code differs (Kaplan menu builder uses `body.innerHTML = html;` after `var st = sidenav.scrollTop;`; Stahl/DSM use `body.innerHTML = html; markNav();`).
