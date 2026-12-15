@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 afternoon (main at v0.3.0, live 0.3.0; baseline re-confirmed; OpenEvidence follow-up prompt given)
+# Handoff: Ward Kit — updated 2026-12-15 afternoon (main at v0.3.0, live 0.3.0; baseline re-confirmed; all 15 OpenEvidence follow-ups answered and logged)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -66,11 +66,11 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Source check of scales | Done; corrections applied in 0.2.1 |
 | Meds, ACIU/ER protocols | Placeholders; waiting for MMWGH protocol documents |
 | By post, Discharge | Placeholders |
-| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc). **Batch 1 (Q1–7) back and logged** (§15; settles the promethazine, midazolam and IM lorazepam conflicts, all as "no guideline figure"). **Batch 2 (Q8–12) logged** (§16; settles valproate start as formulation-dependent; fills lithium toxicity steps and clozapine troponin/CRP to week 8; flags many unsourced "common practice" numbers and a clozapine restart rule to check against the FDA label). Batch 3 (Q13–15) pending |
+| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc). **Batch 1 (Q1–7) back and logged** (§15; settles the promethazine, midazolam and IM lorazepam conflicts, all as "no guideline figure"). **Batch 2 (Q8–12) logged** (§16; settles valproate start as formulation-dependent; fills lithium toxicity steps and clozapine troponin/CRP to week 8; flags many unsourced "common practice" numbers and a clozapine restart rule to check against the FDA label). **Batch 2 re-run in OpenEvidence "Snow" mode logged (§16b) and preferred**: sourced throughout; settles the clozapine restart rule in practice (>48 h → 12.5 mg); adds a new clozapine-fever conflict (US interrupt at 38.5 °C vs consensus half dose) and a CIWA-Ar caution (unreliable in delirium/medical illness). **Batch 3 (Q13–15, Snow) logged (§17)**: LAI maxima/test doses/paliperidone missed-dose tables, cross-taper worked examples, and no Philippine DOH/PPA guideline found (search didn't cover PH repositories). **All 15 answered**; open items summarised at the end of §17 |
 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
-2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); batches 1–2 logged (§15, §16). **Blocked on her:** batch 3 → add as §17. Still open in §11: catatonia lorazepam ceiling (24 vs 30; never asked), and the clozapine restart rule (check the label). Comparison only; never into Ward Kit without MMWGH protocol.
+2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); all three batches logged (§15, §16b, §17). Still open: catatonia lorazepam ceiling (24 vs 30; one more OpenEvidence question offered); MMWGH choices on clozapine in fever and lithium repeat-level timing; Philippine sources need a direct local check. Add the CIWA-Ar "not reliable in delirium" note to the v0.3.1 sign-off list. Comparison only; never into Ward Kit without MMWGH protocol.
 3. **Blocked on her:** scale sign-off — bands per scale (CIWA-Ar: ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), then set `verified:true` per approved scale → **v0.3.1**. Asked her on 2026-12-15.
 4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
 5. Then By post and Discharge (links to MHact screen, lib, mhaPathways). Content needs her confirmation first (recipe step 1); not started.
@@ -90,5 +90,5 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 
 ## 9. Files to re-attach
 - MMWGH ACIU/ER, restraint/seclusion and medication-monitoring protocols (for Protocols and Meds).
-- OpenEvidence answers to the follow-up questions (paste as text; share links and share emails need sign-in).
+- OpenEvidence: all 15 follow-ups received. Only re-attach if she asks the catatonia-ceiling question, or re-copies the batch 3 rows whose flag symbols were lost (paste as text; share links need sign-in). Snow mode gave better-sourced answers than Osler.
 - Any written permission for YMRS (only if she wants it scored).
