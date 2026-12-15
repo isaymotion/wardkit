@@ -1,5 +1,5 @@
-# Handoff — updated 2026-12-16 07:45 Manila
-**Next task: navigation refresh (Dec 2026 standard) for the MMWGH Manual app, mockups first.** The other 9 apps are done. Ward Kit is waiting for the MMWGH protocols (January 2027).
+# Handoff — updated 2026-12-16 08:10 Manila
+**Next task: MMWGH Manual navigation refresh — mockups are on the canvas (page "MMWGH Manual"); waiting for her answers on (a) the 3 tabs and (b) the home cards A–F. No app code changed yet.** The other 9 apps are done. Ward Kit is waiting for the MMWGH protocols (January 2027).
 
 ## 1. Project and audience
 - Dr. Ma. Isabella P. Navarro ("Isay") is an incoming psychiatry first-year resident at Mariveles Mental Wellness and General Hospital (MMWGH). She builds study and clinical web apps for residents. Say "first, second, third years", never "PGY".
@@ -66,15 +66,15 @@ S=<isaymotion-app-design skill dir>; python3 $S/scripts/check_design.py <repo> -
 | Item | Status |
 |---|---|
 | Nav refresh, 9 apps | Done 15 Dec: Ward Kit 0.4.2, Kaplan 90.7.0, Stahl 34.5.0, DSM-5-TR 60.5.0, Shea 11.5.1, MSE 6.4.0, Usap Tayo 3.22.0, MHact sw `mh-trainer-v33`, PsychInterview v49 |
-| **MMWGH Manual nav refresh** | **Next.** Not started; she asked for it 16 Dec |
+| **MMWGH Manual nav refresh** | **Mockups shown 16 Dec, awaiting her OK.** Baseline re-checked 16 Dec: Ward Kit tests and `test_mmwgh_portfolio.py` pass as in §6. Canvas page `mmwgh`: `MMWGHBefore`/`MMWGHBeforeDark` (before shots), `MMWGHHome`/`MMWGHHomeDark` (proposed, tabs Home · Answers · Quiz · My residency · More, Saved in More), `MMWGHOptions` (cards A Resume, B Today [private data only], C checklist % + Portfolio, D status tiles, E Jump-to-section row, F keep full Sections list; suggested A+C+D+E). Phone brand shows "MMWGH" (full "MMWGH Manual" ellipsized at 390px). Board generator: dev-tools `tools/refresh/mmwgh_boards.py` + `cgen.py` (canvas5 copy with light-mode tab bar params); asset blobs: icon `f29c7bb5…`, before light `c17fa682…`, dark `95a9c4e4…` |
 | MMWGH Manual Residency Portfolio | Done **1.18.0** (16 Dec). Data `data/portfolio.js`; code block "Residency Portfolio" in js/app.js before "Fill-in forms"; routes `#/track/portfolio[/cases|supervision|journal|talks][/id|new|new-talk|new-mentor]`; stores `pf.cases/sup/jc/talks/mentor/code/year`. Rules: 8.6 (supervision monthly), 8.5 (mentoring quarterly), 8.3.4 (journal club quarterly), 7.2 (Grand Rounds ≥75%). Months before the first entry are not counted as missed. Her choices: all four parts, a tab in My residency, no mockup, counts-only export |
 | Ward Kit v0.4.2 | Legal, Scales, Discharge live. Protocols v0.5.0 / Meds v0.6.0 blocked until the MMWGH protocols arrive (January 2027) |
 | Scale sign-off | Deferred to mid-January 2027 (reminder scheduled 15 Jan 09:07). Don't ask before then |
 | Other app ideas (16 Dec recap) | Board question bank in the cross-book Topic Review; Ward Kit "By post"/GND tools; possible Portfolio follow-ups: auto-tag cases from the duty scheduler, prefill the Supervision/Mentoring Monitoring Forms |
 
 ## 8. Next steps
-1. **MMWGH Manual nav refresh**: §5 steps 1–2 (before shots + proposed board for phones, light and dark). In the same message, ask her (a) which 3 tabs go next to Home and More, and (b) which home hub cards she wants. Then wait for approval.
-2. After approval: patch, check, release **1.19.0**, push, update this doc.
+1. **MMWGH Manual nav refresh**: done through §5 step 2. Get her answers to (a) which 3 tabs go next to Home and More, (b) which home cards (A–F), plus any headline/brand changes. If she changes the board, edit `mmwgh_boards.py`, regenerate and `publish_files` (patch) to the canvas.
+2. After approval: §5 steps 3–6 — patch, check (Portfolio test must still pass), release **1.19.0**, push, update this doc.
 3. For a later change to the other apps, the next versions are: Ward Kit 0.4.3, Shea 11.5.2, MSE 6.4.1, Usap Tayo 3.22.1, MHact `mh-trainer-v34`, PsychInterview `case-mse-v50` + NEWS entry, MMWGH Manual 1.19.0.
 
 ## 9. Pitfalls learned
