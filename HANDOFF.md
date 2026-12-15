@@ -1,8 +1,8 @@
-# Handoff: Ward Kit — updated 2026-12-15 (after v0.2.1)
+# Handoff: Ward Kit — updated 2026-12-15 (after v0.2.1 + OpenEvidence gap check)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
-- Repo **`isaymotion/wardkit`** (lowercase). `main` = the site; `dev-tools` = tests, preview script, original icon, this file. Live URL **https://isaymotion.github.io/wardkit/** once GitHub Pages is on (**she still has to enable it**: Settings › Pages › Deploy from branch › main / root; the session cannot call the Pages API).
+- Repo **`isaymotion/wardkit`** (lowercase). `main` = the site; `dev-tools` = tests, preview script, original icon, this file. Live URL **https://isaymotion.github.io/wardkit/** (GitHub Pages on, deploys from main / root).
 - Plain HTML/CSS/JS, no build step, scaffolded with the isaymotion-app-design skill. Hue 190 (teal, chrome #1C5E6E), accent blue. Icon: her pixel-art "WARD KIT" badge (`icons/`, original in dev-tools `assets/`).
 - Later apps (not this chat): Residency Portfolio; spaced-repetition qbank in the cross-book Topic Review.
 
@@ -44,12 +44,12 @@ data/scales.js  window.SCALES, SCALE_LINKS
 # repo (add_repo owner isaymotion repo wardkit access push first)
 cd /home/claude && find . -maxdepth 1 -name '*:*'   # must print nothing
 git clone --depth 1 https://github.com/isaymotion/wardkit /home/claude/wardkit
-git -C /home/claude/wardkit fetch --depth 1 origin dev-tools
+git -C /home/claude/wardkit fetch --depth 1 origin dev-tools:refs/remotes/origin/dev-tools
 git -C /home/claude/wardkit worktree add /home/claude/wk-dev origin/dev-tools
 GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/isaymotion/mhact /home/claude/mhact
 sh /home/claude/wk-dev/serve_origin.sh /home/claude/wardkit /home/claude/mhact
 python3 /home/claude/wk-dev/tests/test_legal.py ; python3 /home/claude/wk-dev/tests/test_scales.py
-S=<isaymotion-app-design skill dir>; python3 $S/scripts/check_design.py /home/claude/wardkit --browser
+S=<isaymotion-app-design skill dir>; python3 $S/scripts/check_design.py /home/claude/wardkit --browser; python3 $S/scripts/check_sw.py /home/claude/wardkit; rm -rf /home/claude/wardkit/_qa
 ```
 Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend rows, `ERR []`; check_design prints `PASS — design contract met`. fonts.googleapis.com errors are expected (blocked in the sandbox). Re-run `serve_origin.sh` after each change (it copies files).
 
@@ -57,18 +57,19 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Item | Status |
 |---|---|
 | Shell, icon, sw, backup | Done (v0.1.0) |
-| GitHub Pages | **Not enabled — her action** |
+| GitHub Pages | **On** (checked 2026-12-15: live site serves v0.2.1; MHact `/MHact/pocket.js` reachable with all 10 card ids) |
+| Baseline 2026-12-15 | Restored clone + dev-tools worktree + preview; test_legal, test_scales, check_design `--browser`, check_sw all pass |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
 | Scales tab | Done v0.2.1 (main 7986ce7): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS; flags, copy line, code-label save, trend SVG + table, saved page. YMRS + MoCA link only. All `verified:false` |
 | Source check of scales | Done; corrections applied in 0.2.1 |
 | Meds, ACIU/ER protocols | Placeholders; waiting for MMWGH protocol documents |
 | By post, Discharge | Placeholders |
-| OpenEvidence comparison | She shared an answer link; not readable (needs sign-in). Waiting for pasted text, screenshots or PDF |
+| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists |
 
 ## 7. Next steps
-1. Ask whether Pages is on; check `#/legal` pocket cards load live (loader tries `/MHact/` then `/mhact/`).
-2. When she sends the OpenEvidence answer: check coverage of the 10 topics (agitation IM/PO; restraint/seclusion observation; NMS; serotonin syndrome; catatonia lorazepam challenge; alcohol withdrawal incl. thiamine/DTs; cannabis withdrawal; clozapine ANC + myocarditis; lithium/valproate levels; cross-taper + LAI intervals). For each, list missing items (max doses, observation intervals, older-adult/adolescent adjustments, citations with years) and give her follow-up questions to ask OpenEvidence.
-3. Scale sign-off with her: bands per scale (CIWA-Ar from MMWGH protocol), then set `verified:true` per approved scale → v0.2.2.
+1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
+2. ~~OpenEvidence gap check~~ done. If she brings back answers to the follow-up questions, add them to `claude/openevidence-gap-check.md` and re-check §11 conflicts. Comparison only; never into Ward Kit without MMWGH protocol.
+3. Scale sign-off with her: bands per scale (CIWA-Ar from MMWGH protocol; OpenEvidence shows two banding systems, ASAM <10/10–18/≥19 vs <8/8–15/>15), then set `verified:true` per approved scale → v0.2.2.
 4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (v0.3.0), then Meds (v0.4.0). Next version after sign-off fixes: 0.2.2.
 5. Then By post and Discharge (links to MHact screen, lib, mhaPathways).
 
@@ -80,8 +81,11 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 - The local http.server dies between turns; restart with `serve_origin.sh`.
 - `grep` with long `{0,300}` regexes fails; use `python3 -I -c` for big-file searches (MHact app.js is minified).
 - The subagent needs WebFetch permission from her; tell her when it waits.
+- Shallow clone is single-branch: get dev-tools with `git fetch --depth 1 origin dev-tools:refs/remotes/origin/dev-tools` before `worktree add` (plain fetch leaves only FETCH_HEAD).
+- The isaymotion-app-design scripts are only on disk after loading the skill (path under `/root/.claude/skills/synced/…/isaymotion-app-design/scripts`).
+- WebFetch can read the live github.io site (shell cannot) — use it to confirm the deployed version.
 
 ## 9. Files to re-attach
 - MMWGH ACIU/ER, restraint/seclusion and medication-monitoring protocols (for Protocols and Meds).
-- The OpenEvidence answer as text, screenshots or PDF.
+- OpenEvidence answers to the follow-up questions (paste as text; share links and share emails need sign-in).
 - Any written permission for YMRS (only if she wants it scored).
