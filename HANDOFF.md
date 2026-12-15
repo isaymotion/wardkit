@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 13:45 (main at v0.3.0, live 0.3.0; baseline clean; all 15 OpenEvidence follow-ups logged; CIWA-Ar sign-off deferred to mid-January)
+# Handoff: Ward Kit — updated 2026-12-15 14:00 (main at v0.3.0, live 0.3.0; baseline re-confirmed clean 13:44; MMWGH protocols arrive January 2027 when she starts at the hospital; Discharge (v0.4.0-candidate) content proposal sent, awaiting her answers)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -60,20 +60,21 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Shell, icon, sw, backup | Done (v0.1.0) |
 | GitHub Pages | **On**; live serves **v0.3.0** (WebFetch of `/wardkit/data/app-meta.js`, 2026-12-15 13:15). MHact `/MHact/pocket.js` reachable with all 10 card ids |
 | Colour themes | Done v0.3.0 (main e7c7ffb, from another chat): `js/skins.js`, 12 themes in Aa panel, saved in backups |
-| Baseline 2026-12-15 | On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
+| Baseline 2026-12-15 | Re-confirmed 13:44 in another fresh session (same results; dev-tools at bcf399a). On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
 | Scales tab | Done v0.2.1 (main 7986ce7): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS; flags, copy line, code-label save, trend SVG + table, saved page. YMRS + MoCA link only. All `verified:false` |
 | Source check of scales | Done; corrections applied in 0.2.1 |
-| Meds, ACIU/ER protocols | Placeholders; waiting for MMWGH protocol documents |
-| By post, Discharge | Placeholders |
+| Meds, ACIU/ER protocols | Placeholders; **MMWGH protocol documents arrive January 2027** (she starts work at MMWGH then; told 15 Dec) |
+| By post | Placeholder; depends on Protocols, so also January+ |
+| Discharge | Placeholder. **Content proposal sent 15 Dec** (see §7.4): non-clinical parts buildable now (legal readiness → MHact, social needs → MHact screen/lib with LGU/DSWD, PESO, RHU pointers, generic handover ticks with no intervals or doses); clinical items wait for MMWGH discharge protocol. Awaiting her scope / domains / save-or-copy answers |
 | OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc). **Batch 1 (Q1–7) back and logged** (§15; settles the promethazine, midazolam and IM lorazepam conflicts, all as "no guideline figure"). **Batch 2 (Q8–12) logged** (§16; settles valproate start as formulation-dependent; fills lithium toxicity steps and clozapine troponin/CRP to week 8; flags many unsourced "common practice" numbers and a clozapine restart rule to check against the FDA label). **Batch 2 re-run in OpenEvidence "Snow" mode logged (§16b) and preferred**: sourced throughout; settles the clozapine restart rule in practice (>48 h → 12.5 mg); adds a new clozapine-fever conflict (US interrupt at 38.5 °C vs consensus half dose) and a CIWA-Ar caution (unreliable in delirium/medical illness). **Batch 3 (Q13–15, Snow) logged (§17)**: LAI maxima/test doses/paliperidone missed-dose tables, cross-taper worked examples, and no Philippine DOH/PPA guideline found (search didn't cover PH repositories). **All 15 answered**; open items summarised at the end of §17 |
 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
 2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); all three batches logged (§15, §16b, §17). Still open: catatonia lorazepam ceiling (24 vs 30; one more OpenEvidence question offered); MMWGH choices on clozapine in fever and lithium repeat-level timing; Philippine sources need a direct local check. Add the CIWA-Ar "not reliable in delirium" note to the v0.3.1 sign-off list. Comparison only; never into Ward Kit without MMWGH protocol.
 3. **Deferred to mid-January 2027 (her choice, 15 Dec):** scale sign-off — CIWA-Ar bands (ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), the CIWA-Ar "not reliable in delirium or with coexisting medical illness" note, and the other scales; then set `verified:true` per approved scale → **v0.3.1**. A reminder is scheduled for 15 Jan 2027, 09:07 Manila (trigger `trig_01VGbqybMS5U1kjfpeDdqEtt`, delivered to the 15 Dec chat). **Don't ask her before then** unless she raises it.
-4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
-5. Then By post and Discharge (links to MHact screen, lib, mhaPathways). Content needs her confirmation first (recipe step 1); not started.
+4. **Now: Discharge.** Proposal (recipe step 1) sent 15 Dec — sections: (a) Legal readiness: links to MHact review, rights, forms, mhaPathways + existing Legal situation "Discharge with limited support"; (b) Social needs: tick domains, each with referral pointer and link to MHact `#screen` / `#lib`; (c) Handover ticks (follow-up booked, meds reconciled, family/carer briefed, safety plan, MH Act paperwork) — no intervals, doses or form numbers until MMWGH protocol; (d) copy line with code label only. Build once she answers; it takes the next free version (check main first; likely **v0.4.0**, then Protocols/Meds shift to the following numbers).
+5. **January 2027:** MMWGH ACIU/ER, restraint, med-monitoring (and discharge) protocols arrive when she starts at MMWGH → build Protocols, then Meds, then By post; fill Discharge clinical items. Before each release, `git fetch` main: other chats push to it.
 
 ## 8. Pitfalls learned
 - isaymotion.github.io and openevidence.com share links are not reachable from the sandbox; `gh api` for Pages/settings is blocked. Read repos by cloning.
@@ -89,6 +90,6 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 - Other chats push to main (v0.3.0 colour themes landed mid-session). Always `git fetch --depth 5 origin main` and check the version before bumping; never reuse a version number.
 
 ## 9. Files to re-attach
-- MMWGH ACIU/ER, restraint/seclusion and medication-monitoring protocols (for Protocols and Meds).
+- MMWGH ACIU/ER, restraint/seclusion, medication-monitoring and discharge protocols (for Protocols, Meds, Discharge clinical items) — expected January 2027.
 - OpenEvidence: all 15 follow-ups received. Only re-attach if she asks the catatonia-ceiling question, or re-copies the batch 3 rows whose flag symbols were lost (paste as text; share links need sign-in). Snow mode gave better-sourced answers than Osler.
 - Any written permission for YMRS (only if she wants it scored).
