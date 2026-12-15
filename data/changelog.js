@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.4.0',
+    date: '2026-12-15',
+    title: 'Discharge and social needs',
+    items: [
+      { type: 'feature', text: 'Discharge checklist in three parts: Mental Health Act readiness (links to MHact review, capacity, rights, disclosure and forms), social needs (income and livelihood, housing and carer, follow-up access, return to school or work, each with where to refer: DSWD or LGU, PESO, RHU or OPU, PhilHealth) and handover.', href: '#/discharge' },
+      { type: 'feature', text: 'Mark each item Done, N/A or Open, copy a one-line summary of what is still open, and save the checklist under a code label (no names). Saved checklists stay on this device and in backups.' },
+      { type: 'update', text: 'Follow-up intervals, medicine supply and hospital forms will be added from MMWGH’s discharge protocol.' }
+    ]
+  },
+  {
     version: '0.3.0',
     date: '2026-12-15',
     title: 'Colour themes',

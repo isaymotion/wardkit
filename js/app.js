@@ -865,12 +865,127 @@
     SEARCH_INDEX.push({ title: sc.name + ': ' + sc.full, text: sc.use + ' ' + sc.items.map(function (it) { return it.title; }).join(' '), href: '#/scales/' + sc.id, kind: 'Scale' });
   });
 
+  /* ----- Discharge and social needs (v0.4.0): checklist, copy line, save under a code label ----- */
+  var DC = window.DISCHARGE || { sections: [] };
+  var DC_STATES = [['open', 'Open'], ['done', 'Done'], ['na', 'N/A']];
+  function dcItems() { var a = []; DC.sections.forEach(function (s) { s.items.forEach(function (it) { a.push(it); }); }); return a; }
+  function dcSaved() { var r = store.get('discharge.saved', []); return Array.isArray(r) ? r : []; }
+  function dcCount(ans) {
+    var all = dcItems(), done = 0, na = 0, open = [];
+    all.forEach(function (it) { var v = ans[it.id]; if (v === 'done') done++; else if (v === 'na') na++; else open.push(it); });
+    return { total: all.length, done: done, na: na, open: open };
+  }
+  function dcText(ans, date) {
+    var c = dcCount(ans);
+    return 'Discharge checklist (' + (date || todayISO()) + '): ' + c.done + '/' + c.total + ' done' + (c.na ? ', ' + c.na + ' N/A' : '') + '.' +
+      (c.open.length ? ' Open: ' + c.open.map(function (it) { return it.text; }).join('; ') + '.' : ' All items done or not applicable.');
+  }
+  function dcLinks(it) {
+    var out = (it.mh || []).map(function (k) { return '<a href="' + esc(mhHref(k)) + '" target="_blank" rel="noopener">MHact: ' + esc((MHTABS[k] || {}).label || k) + '</a>'; });
+    (it.cards || []).forEach(function (c) { out.push('<a href="#/legal/card/' + esc(c) + '" data-dc-card="' + esc(c) + '">Pocket card</a>'); });
+    return out.length ? '<p class="dc__links">' + out.join(' · ') + '</p>' : '';
+  }
+  TITLES.discharge = 'Discharge and social needs';
+  VIEWS.discharge = function () {
+    var ans = store.get('discharge.draft', {}) || {};
+    var labels = []; dcSaved().concat(getResults()).forEach(function (r) { if (labels.indexOf(r.label) < 0) labels.push(r.label); });
+    var saved = dcSaved().slice().sort(function (a, b) { return b.at - a.at; });
+    return '<div class="wrap page dc"><header class="page__head"><h1>Discharge and social needs</h1><p>Work through the checklist before the discharge date, copy the summary into your note, and keep it under a code label until the patient goes home.</p></header>' +
+      AID_NOTE +
+      '<div class="callout callout--caution"><p class="callout__title">Not yet in this checklist</p>' + esc(DC.pending) + '</div>' +
+      '<form class="dc__form" autocomplete="off" onsubmit="return false">' + DC.sections.map(function (s) {
+        return '<h2>' + esc(s.title) + '</h2><p class="muted">' + esc(s.intro) + '</p><div class="dc__list">' + s.items.map(function (it) {
+          var v = ans[it.id] || 'open';
+          return '<div class="card dc__item" id="dc-' + esc(it.id) + '"><p class="dc__t">' + esc(it.text) + '</p>' +
+            (it.refer ? '<p class="dc__refer"><strong>Refer:</strong> ' + esc(it.refer) + '</p>' : '') + dcLinks(it) +
+            '<div class="seg" role="radiogroup" aria-label="' + esc(it.text) + '">' + DC_STATES.map(function (st) {
+              return '<label><input type="radio" name="dc-' + esc(it.id) + '" value="' + st[0] + '"' + (v === st[0] ? ' checked' : '') + '><span>' + st[1] + '</span></label>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div>';
+      }).join('') + '</form>' +
+      '<div class="scorebar" id="dc-result" aria-live="polite"><div class="scorebar__main"><span class="scorebar__total" id="dc-total"></span><span class="scorebar__band" id="dc-open"></span></div>' +
+        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="dc-copy">Copy summary</button><button type="button" class="btn" id="dc-clear">Clear</button></div><p class="scorebar__status muted" id="dc-status" role="status"></p></div>' +
+      '<h2>Save to a code label</h2><div class="card save">' +
+        '<label class="field" for="dc-label"><span>Code label (no names, initials or hospital numbers). Example: MW-B12 or ACIU1-03.</span><input id="dc-label" maxlength="24" list="dc-labels" value="' + esc(store.get('scales.lastLabel', '')) + '" placeholder="e.g. MW-B12"></label>' +
+        '<datalist id="dc-labels">' + labels.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('') + '</datalist>' +
+        '<label class="field" for="dc-date"><span>Date</span><input type="date" id="dc-date" value="' + todayISO() + '"></label>' +
+        '<p><button type="button" class="btn btn--solid" id="dc-save">Save checklist</button></p><p class="muted" id="dc-save-status" role="status"></p></div>' +
+      '<h2>Saved checklists</h2>' + (saved.length ? '<div class="table-wrap"><table><thead><tr><th>Label</th><th>Date</th><th>Done</th><th>Still open</th><th></th></tr></thead><tbody>' + saved.map(function (r) {
+          var c = dcCount(r.items || {});
+          return '<tr><td>' + esc(r.label) + '</td><td>' + esc(r.date) + '</td><td>' + c.done + '/' + c.total + (c.na ? ' (' + c.na + ' N/A)' : '') + '</td><td>' + (c.open.length ? esc(c.open.map(function (it) { return it.text; }).join('; ')) : '—') + '</td>' +
+            '<td><button type="button" class="link-btn" data-dc-load="' + r.at + '">Load</button> <button type="button" class="link-btn" data-dc-del="' + r.at + '">Delete</button></td></tr>';
+        }).join('') + '</tbody></table></div><p class="muted small">Stored only on this device and in the backup file. Delete a checklist once the patient has gone home.</p>'
+        : '<p class="muted">None yet. Saved checklists stay on this device and are included in the backup file.</p>') +
+      '</div>';
+  };
+  AFTER.discharge = function () {
+    var form = main.querySelector('.dc__form'); if (!form) return;
+    var ans = store.get('discharge.draft', {}) || {};
+    function refresh() {
+      var c = dcCount(ans);
+      document.getElementById('dc-total').textContent = c.done + ' / ' + c.total + ' done';
+      document.getElementById('dc-open').textContent = c.open.length ? c.open.length + ' open' + (c.na ? ', ' + c.na + ' N/A' : '') : 'Ready' + (c.na ? ' (' + c.na + ' N/A)' : '');
+    }
+    form.addEventListener('change', function (e) {
+      var m = /^dc-(\w+)$/.exec(e.target.name || ''); if (!m) return;
+      if (e.target.value === 'open') delete ans[m[1]]; else ans[m[1]] = e.target.value;
+      store.set('discharge.draft', ans); refresh();
+    });
+    document.getElementById('dc-copy').addEventListener('click', function () {
+      var txt = dcText(ans), st = document.getElementById('dc-status');
+      function ok() { st.textContent = 'Copied. Paste it into your note.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { st.textContent = txt; });
+      else st.textContent = txt;
+    });
+    document.getElementById('dc-clear').addEventListener('click', function () {
+      ans = {}; store.del('discharge.draft');
+      Array.prototype.forEach.call(form.querySelectorAll('input[value="open"]'), function (i) { i.checked = true; });
+      document.getElementById('dc-status').textContent = 'Cleared.'; refresh();
+    });
+    document.getElementById('dc-save').addEventListener('click', function () {
+      var st = document.getElementById('dc-save-status'), lab = document.getElementById('dc-label'), l = cleanLabel(lab.value);
+      if (!l) { st.textContent = 'Add a code label first.'; lab.focus(); return; }
+      if (looksLikeName(l)) { st.textContent = 'That looks like a name. Use a code such as MW-B12 instead.'; lab.focus(); return; }
+      if (!Object.keys(ans).length) { st.textContent = 'Mark at least one item first.'; return; }
+      var date = document.getElementById('dc-date').value || todayISO();
+      var rows = dcSaved().filter(function (r) { return r.label !== l; });   // one checklist per label: saving again replaces it
+      rows.push({ label: l, date: date, at: Date.now(), items: JSON.parse(JSON.stringify(ans)) });
+      store.set('discharge.saved', rows); store.set('scales.lastLabel', l);
+      route({ keepScroll: true });
+      var s2 = document.getElementById('dc-save-status'); if (s2) s2.textContent = 'Saved for ' + l + ' on ' + date + '.';
+    });
+    var cardLinks = main.querySelectorAll('[data-dc-card]');
+    if (cardLinks.length) loadPocket(function () {
+      if (!pocket.cards) return;
+      Array.prototype.forEach.call(cardLinks, function (a) {
+        var c = pocket.cards.filter(function (x) { return x.id === a.getAttribute('data-dc-card'); })[0];
+        if (c) a.textContent = 'Pocket card: ' + c.title;
+      });
+    });
+    refresh();
+  };
+  main.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-dc-load],[data-dc-del]') : null;
+    if (!t) return;
+    var at = Number(t.getAttribute('data-dc-load') || t.getAttribute('data-dc-del'));
+    var row = dcSaved().filter(function (r) { return r.at === at; })[0]; if (!row) return;
+    if (t.hasAttribute('data-dc-del')) {
+      if (!window.confirm('Delete the saved checklist for ' + row.label + '?')) return;
+      store.set('discharge.saved', dcSaved().filter(function (r) { return r.at !== at; }));
+    } else {
+      store.set('discharge.draft', JSON.parse(JSON.stringify(row.items || {}))); store.set('scales.lastLabel', row.label);
+    }
+    route({ keepScroll: !t.hasAttribute('data-dc-load') });
+  });
+  dcItems().forEach(function (it) {
+    SEARCH_INDEX.push({ title: 'Discharge: ' + it.text, text: (it.refer || '') + ' discharge checklist social needs', href: '#/discharge', kind: 'Discharge' });
+  });
+
   /* ----- Tabs still to build (placeholders so the shell shows the whole plan) ----- */
   var COMING = {
     meds: { title: 'Meds', text: 'Cross-taper planner, clozapine ANC tracker, lithium and valproate level reminders, LAI due dates.', next: 'Waiting for MMWGH’s medication monitoring protocols, so doses and intervals match the hospital.' },
     protocols: { title: 'ACIU/ER protocols', text: 'Agitation algorithm, restraint and seclusion timer with documentation, NMS, serotonin syndrome, catatonia (lorazepam challenge), alcohol and cannabis withdrawal.', next: 'Waiting for MMWGH’s ACIU/ER and restraint protocols. The legal half is already in Legal › Restraint.' },
-    posts: { title: 'By post', text: 'Open MW, FW, GND, ACIU 1 and 2, ER triage or OPU and see that post’s most-used tools first.', next: 'Built once Scales and Protocols exist. Legal situations can already be filtered by post.' },
-    discharge: { title: 'Discharge and social needs', text: 'Discharge checklist with MHact’s social screen and interventions library (LGU/DSWD, PESO, RHU).', next: 'Coming. For now: Legal › Discharge with limited support.' }
+    posts: { title: 'By post', text: 'Open MW, FW, GND, ACIU 1 and 2, ER triage or OPU and see that post’s most-used tools first.', next: 'Built once Scales and Protocols exist. Legal situations can already be filtered by post.' }
   };
   Object.keys(COMING).forEach(function (k) {
     var c = COMING[k];

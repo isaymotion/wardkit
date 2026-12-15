@@ -11,7 +11,8 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 | Legal | Built (v0.1.0). Links into MHact; pocket cards read live from `/MHact/pocket.js` |
 | Scales | Built (v0.2.1): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS (YMRS and MoCA link only, copyrighted); `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
 | Meds, ACIU/ER protocols | Waiting for MMWGH protocols (doses and frequencies come only from them) |
-| By post, Discharge and social needs | Planned |
+| Discharge and social needs | Built (v0.4.0): MH Act readiness → MHact, social needs with referral pointers, handover; Done/N/A/Open, copy summary, save under a code label (`wardkit:v1:discharge.*`). MMWGH protocol items (follow-up interval, medicine supply, forms) to add |
+| By post | Planned (after Protocols) |
 
 **MH Act content has one source of truth: MHact.** Ward Kit holds no law text. `data/legal.js` only maps ward situations to MHact tabs (`https://isaymotion.github.io/MHact/#<key>`).
 
@@ -49,6 +50,7 @@ data/hospital.js        Hospital, program, posts and year levels (window.HOSPITA
 data/strings.js         Shell UI strings in English and Tagalog (window.STRINGS)
 data/legal.js           Legal tab: MHact link map and ward situations (no law text)
 data/scales.js          Scales tab: items, bands, sources, flags (window.SCALES)
+data/discharge.js       Discharge tab: checklist sections and items (window.DISCHARGE; no law text)
 icons/                  icon-192.png, icon-512.png, icon-maskable-512.png (required),
                         favicon-32.png, favicon-64.png, apple-touch-icon.png (recommended), icon.svg
 manifest.webmanifest    Install metadata

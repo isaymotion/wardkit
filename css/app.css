@@ -326,3 +326,12 @@ body.tabbar-hidden .scoremini{bottom:calc(12px + env(safe-area-inset-bottom))}
 .saved__head{display:flex;justify-content:space-between;align-items:center;gap:10px} .saved__head h2{margin:0}
 .saved{margin-bottom:14px}
 .small{font-size:.88rem}
+/* Discharge checklist (v0.4.0) */
+.dc__list{display:grid;gap:10px;margin-bottom:8px}
+.dc__item{display:grid;gap:8px;padding:14px 16px}
+.dc__item p{margin:0}
+.dc__t{font-weight:600}
+.dc__refer,.dc__links{font-size:.9rem;color:var(--ink-2)}
+.dc__item .seg span{min-height:44px;padding:0 16px}
+.dc__item:has(input[value="done"]:checked){border-color:var(--accent)}
+.dc__item:has(input[value="na"]:checked) .dc__t{color:var(--ink-3)}
