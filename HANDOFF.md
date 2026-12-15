@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 14:05 (main and live at **v0.4.0** 40d5e9d; dev-tools 9d2a995+: Discharge and social needs built; MMWGH protocols arrive January 2027 when she starts at the hospital; CIWA-Ar/scale sign-off mid-January)
+# Handoff: Ward Kit — updated 2026-12-15 15:00 (main and live at **v0.4.0** 40d5e9d; Discharge built; **navigation refresh proposed, waiting for her verdict** (§6, §7.6); MMWGH protocols still not received, so Protocols v0.5.0 is not started; CIWA-Ar/scale sign-off mid-January)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -61,7 +61,10 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Shell, icon, sw, backup | Done (v0.1.0) |
 | GitHub Pages | **On**; live serves **v0.4.0** (WebFetch of `/wardkit/sw.js`, 2026-12-15 14:05). MHact `/MHact/pocket.js` reachable with all 10 card ids |
 | Colour themes | Done v0.3.0 (main e7c7ffb, from another chat): `js/skins.js`, 12 themes in Aa panel, saved in backups |
-| Baseline 2026-12-15 | Re-confirmed 13:44 in another fresh session (same results; dev-tools at bcf399a). On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
+| Baseline 2026-12-15 14:55 | Re-confirmed on main 40d5e9d / dev-tools 8a3f05c: test_legal (10 cards, ER 6), test_scales (13/27 Moderate, 3 trend rows, `ERR []`), test_discharge (14 items, 19 links, 3/14, saved 1 → 0, PESO 3, `ERR []`), check_sw PASS. Only errors: blocked Google Fonts (expected) |
+| Protocols v0.5.0 | **Not started.** 15 Dec 14:49 she asked to build it "from the MMWGH protocols I've attached", but only a home-screen screenshot came through. Told her; waiting for the files (still expected January) |
+| Navigation refresh | **Proposed 15 Dec, not built.** Design canvas "Ward Kit navigation refresh": https://claude.ai/artifact/CoDJBjRT2qAe6pe1qy972R (Before + 5 boards). Proposal: phone top bar = brand left, Search + Display (Aa) right, 56 px, hides on scroll down; back/forward only ≥ tablet and Alt+←/→; inside a screen the left slot is "‹ Parent"; breadcrumb line dropped; search full-screen sheet (in-page field on Home); Aa + theme + skins.js merged into one Display sheet; tab bar Home/Scales/Legal/Discharge/More (pill active state); More sheet = placeholders (Jan 2027), What's new (badge), Backup, Display, About; Home = eyebrow + question, search field, Resume card (last draft), 2-col status tiles, one What's-new line; scale answers as 2×2 tap grid with status chips. She asked: if she likes it, roll out to her other apps |
+| Older baseline | Re-confirmed 13:44 in another fresh session (same results; dev-tools at bcf399a). On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
 | Scales tab | Done v0.2.1 (main 7986ce7): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS; flags, copy line, code-label save, trend SVG + table, saved page. YMRS + MoCA link only. All `verified:false` |
 | Source check of scales | Done; corrections applied in 0.2.1 |
@@ -76,6 +79,7 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 3. **Deferred to mid-January 2027 (her choice, 15 Dec):** scale sign-off — CIWA-Ar bands (ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), the CIWA-Ar "not reliable in delirium or with coexisting medical illness" note, and the other scales; then set `verified:true` per approved scale → **v0.3.1**. A reminder is scheduled for 15 Jan 2027, 09:07 Manila (trigger `trig_01VGbqybMS5U1kjfpeDdqEtt`, delivered to the 15 Dec chat). **Don't ask her before then** unless she raises it.
 4. ~~Discharge~~ done v0.4.0. Live deploy confirmed (sw.js wardkit-0.4.0). Optional: she checks `#/discharge` on her phone. Nothing more is buildable until January without new input from her.
 5. **January 2027:** MMWGH ACIU/ER, restraint, med-monitoring (and discharge) protocols arrive when she starts at MMWGH → build Protocols (**v0.5.0**), then Meds (**v0.6.0**), then By post; add Discharge clinical items (follow-up interval, medicine supply, MMWGH form numbers) as new items in `data/discharge.js`, and drop/adjust the `pending` callout. Before each release, `git fetch` main: other chats push to it.
+6. **Navigation refresh (waiting for her verdict).** If approved: edit the isaymotion-app-design skill FIRST (`references/components.md`, `assets/starter/` topbar, tabbar, Display sheet, More sheet; keep the header-order rule updated), propose the skill change, then build in Ward Kit as **v0.4.1** (shell only, no clinical change; keep `#/` routes, storage keys and Alt+←/→; update tests that click the theme/Aa buttons), then restyle the other apps one by one (MSE Trainer, Usap Tayo, DSM-5-TR, Stahl, Kaplan, Shea, PsychInterview, MHact), each keeping its own hue and its own tabs. Fetch main before each release.
 
 ## 8. Pitfalls learned
 - isaymotion.github.io and openevidence.com share links are not reachable from the sandbox; `gh api` for Pages/settings is blocked. Read repos by cloning.
@@ -91,6 +95,6 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 - Other chats push to main (v0.3.0 colour themes landed mid-session). Always `git fetch --depth 5 origin main` and check the version before bumping; never reuse a version number.
 
 ## 9. Files to re-attach
-- MMWGH ACIU/ER, restraint/seclusion, medication-monitoring and discharge protocols (for Protocols, Meds, Discharge clinical items) — expected January 2027.
+- MMWGH ACIU/ER, restraint/seclusion, medication-monitoring and discharge protocols (for Protocols, Meds, Discharge clinical items) — expected January 2027. (15 Dec: asked for, not attached.)
 - OpenEvidence: all 15 follow-ups received. Only re-attach if she asks the catatonia-ceiling question, or re-copies the batch 3 rows whose flag symbols were lost (paste as text; share links need sign-in). Snow mode gave better-sourced answers than Osler.
 - Any written permission for YMRS (only if she wants it scored).
