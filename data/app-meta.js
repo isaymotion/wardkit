@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Ward Kit',
   short: 'Ward Kit',
   tagline: 'Bedside companion for psych residents',
-  version: '0.2.0',
+  version: '0.2.1',
   repo: 'wardkit',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };

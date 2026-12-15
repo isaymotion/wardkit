@@ -4,11 +4,21 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.2.1',
+    date: '2026-12-15',
+    title: 'Scale corrections after source check',
+    items: [
+      { type: 'correction', text: 'YMRS is now a link only: the scale is copyright of the Royal College of Psychiatrists and no free-use grant was found.' },
+      { type: 'correction', text: 'HAM-D item 7 keeps the inpatient rules (fewer than 3 hours of activities = 3; only ward chores = 4); item 16 weight thresholds in pounds as on the form; item 12 says “staff” encouragement.' },
+      { type: 'correction', text: 'BPRS bands now cite the right paper (Leucht 2005, Br J Psychiatry). CIWA-Ar band sources and AIMS Schooler-Kane wording clarified; small wording fixes to PHQ-9, GAD-7 and CIWA-Ar.' }
+    ]
+  },
+  {
     version: '0.2.0',
     date: '2026-12-15',
     title: 'Scales',
     items: [
-      { type: 'feature', text: 'Seven free-to-use scales: BPRS, HAM-D 17, YMRS, PHQ-9, GAD-7, CIWA-Ar and AIMS, with live total, severity band and source.', href: '#/scales' },
+      { type: 'feature', text: 'Free-to-use scales: BPRS, HAM-D 17, YMRS (since removed, see 0.2.1), PHQ-9, GAD-7, CIWA-Ar and AIMS, with live total, severity band and source.', href: '#/scales' },
       { type: 'feature', text: 'Red flags as you score: PHQ-9 item 9 and HAM-D item 3 (suicide), CIWA-Ar disorientation and hallucinations, AIMS Schooler-Kane threshold.' },
       { type: 'feature', text: 'Copy result: one line with total, band, item scores and flags, ready to paste into a note.' },
       { type: 'feature', text: 'Save results under a code label (never a name) and see the trend chart and table over follow-ups. Saved results stay on this device and are in the backup file.' },

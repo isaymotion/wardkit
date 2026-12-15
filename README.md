@@ -9,7 +9,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 | Tab | Status |
 |---|---|
 | Legal | Built (v0.1.0). Links into MHact; pocket cards read live from `/MHact/pocket.js` |
-| Scales | Built (v0.2.0): BPRS, HAM-D 17, YMRS, PHQ-9, GAD-7, CIWA-Ar, AIMS; `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
+| Scales | Built (v0.2.1): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS (YMRS and MoCA link only, copyrighted); `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
 | Meds, ACIU/ER protocols | Waiting for MMWGH protocols (doses and frequencies come only from them) |
 | By post, Discharge and social needs | Planned |
 
