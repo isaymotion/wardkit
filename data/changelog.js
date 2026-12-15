@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.4.2',
+    date: '2026-12-15',
+    title: 'Menu fix',
+    items: [
+      { type: 'correction', text: 'The closed menu sheet no longer peeks above the tab bar while the phone’s browser bar resizes.' }
+    ]
+  },
+  {
     version: '0.4.1',
     date: '2026-12-15',
     title: 'Easier navigation',
