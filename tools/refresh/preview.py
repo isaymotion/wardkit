@@ -12,7 +12,7 @@ with sync_playwright() as p:
         pg.goto(f'file:///tmp/preview/{a}_l.html'); pg.wait_for_timeout(300)
         # overflow check: main scrollHeight vs clientHeight; header elements widths
         r=pg.evaluate("""()=>{const m=document.querySelector('main');const n=document.querySelector('header a span');
-          return {main:[m.scrollHeight,m.clientHeight], name:[n.scrollWidth,n.clientWidth]}}""")
+          return {main:[m.scrollHeight,m.clientHeight], name:n?[n.scrollWidth,n.clientWidth]:null, hdr:[document.querySelector('header').scrollWidth]}}""")
         print(a,r)
         pg.screenshot(path=f'/tmp/preview/{a}.png')
     b.close()

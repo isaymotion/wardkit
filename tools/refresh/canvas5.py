@@ -36,11 +36,11 @@ def app_board(a):
     <button aria-label="Open menu" style="width: 40px; height: 44px; border: 0; background: transparent; color: {a["nightInk"]}; display: grid; place-items: center; flex-shrink: 0">{MENU}</button>
     {btn("Back", "M15 5l-7 7 7 7")}
     {btn("Forward", "M9 5l7 7-7 7", " disabled")}
-    <a href="#" style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin-left: 6px; color: {a["nightInk"]}">
+    <a href="#" aria-label="{a["title"]}, home" style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin-left: 6px; color: {a["nightInk"]}">
       <img src="{a["icon"]}" alt="" style="width: 30px; height: 30px; border-radius: 8px; display: block; flex-shrink: 0">
-      <span style="font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: {a.get("nameSize", 19)}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{a["name"]}</span>
+      {"" if a.get("iconOnly") else f'<span style="font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: {a.get("nameSize", 19)}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{a["name"]}</span>'}
     </a>
-    <button aria-label="Search" style="width: 42px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: {a["nightInk"]}; display: grid; place-items: center; flex-shrink: 0">{SEARCH.format(s=22)}</button>
+    {a.get("extraBtns", "")}<button aria-label="Search" style="width: 42px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: {a["nightInk"]}; display: grid; place-items: center; flex-shrink: 0">{SEARCH.format(s=22)}</button>
     <button aria-label="Display: text size, theme and colour" style="width: 42px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: {a["nightInk"]}; font: 800 17px/1 Figtree, sans-serif; letter-spacing: -0.02em; flex-shrink: 0">A<span style="font-size: 12px">A</span></button>
   </header>'''
     parts = []
@@ -80,11 +80,11 @@ def app_board(a):
     tl, tiles = a['tiles']
     def tile(t):
         c, n, d = t[:3]
-        wide = len(t) > 3 and t[3] == 'wide'
+        wide = len(t) > 3 and t[3] in ('wide', 'primary')
         dot = f'<span style="width: 10px; height: 10px; border-radius: 50%; background: {c}; flex-shrink: 0"></span>' if c else ''
         pad = 'padding-left: 18px; ' if c else ''
         span = 'grid-column: 1 / -1; ' if wide else ''
-        cs = f'background: {a["accentSoft"]}; border: 1px solid {a["accent"]}; border-radius: 16px' if wide else card
+        cs = f'background: {a["accentSoft"]}; border: 1px solid {a["accent"]}; border-radius: 16px' if t[3:] == ('primary',) else card
         return f'''
         <a href="#" style="{span}{cs}; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: {a["ink"]}">
           <span style="display: flex; align-items: center; gap: 8px">{dot}<span style="font-size: 15px; font-weight: 700; line-height: 1.2">{n}</span></span>
@@ -222,20 +222,20 @@ APPS = {
           ('#72C496', 'Chapter quizzes', '18 chapters'), ('#EB9672', 'Sa Tagalog', 'Sims and drills')]),
    lib=('Library', [('Study guides', '18 chapters'), ('Bookmarks', 'Saved moments'), ('Progress', '0 of 87 answered')]),
    news='11.4.0 Colour themes', tabs=[('Home', ''), ('Chapters', ''), ('Practice', ''), ('Progress', ''), ('More', '')]),
- 'PsychInterview': dict(title='PsychInterview', name='PsychInterview', nameSize=16, icon='/_blob/6b8510ece987f08dc6fa0fdd875c0efc', before='/_blob/cebfb5adcbce1d2b3da0a7d6c09f9508',
+ 'PsychInterview': dict(title='PsychInterview', name='PsychInterview', iconOnly=True, extraBtns='<button aria-label="How to use" style="width: 40px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #E6EDF4; display: grid; place-items: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg></button><button aria-label="Open Word file" style="width: 40px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #E6EDF4; display: grid; place-items: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>', icon='/_blob/6b8510ece987f08dc6fa0fdd875c0efc', before='/_blob/cebfb5adcbce1d2b3da0a7d6c09f9508',
    night='#0A1118', nightInk='#E6EDF4', tabInk='#A9B6C3', paper='#0E151D', surface='#141D27', tint='#1D2B3A', rule='#33465A',
    ink='#E6EDF4', ink2='#B3C0CD', ink3='#8E9DAE', accent='#8DB4E2', accentInk='#0E151D', accentSoft='#1F3247', accentText='#B9D3F0',
    eyebrow='6 records saved on this device', h1='Patient records',
    search='Search name, MRN or type',
    cont=('Continue · Case · Sample', 'Santos, Maria Clara R.', 'MRN SAMPLE-0001 · edited Dec 15, 4:48 PM', None, 'Open record', None),
    duo=None,
-   tiles=('Start something new', [('', 'New case', 'Initial interview and MSE', 'wide'),
+   tiles=('Start something new', [('', 'New case', 'Initial interview and MSE', 'primary'),
           ('#7FCBB9', 'Progress note', 'Follow-up visit'), ('#C9A6E8', 'Discharge summary', 'End of admission'),
           ('#9BD08A', 'OPD note', 'Consult or follow-up'), ('#E39A97', 'Handover sheet', 'Active inpatients'),
           ('#F2B84B', 'Medical certificate', 'Diagnosis, dates of care'), ('#8DB4E2', 'Clinical abstract', 'Claims, referrals'),
-          ('#7FCBB9', 'Safety plan', 'Six steps home'), ('', 'Open Word file', 'Continue an export')]),
+          ('#7FCBB9', 'Safety plan', 'Six steps home', 'wide')]),
    lib=None,
-   news='A second sample patient, with OPD visits', tabs=[('Home', ''), ('Records', ''), ('How to use', ''), ('More', '1')]),
+   news='A second sample patient, with OPD visits', tabs=[('Home', ''), ('Records', ''), ('More', '1')]),
  'MHAct': dict(title='MH Act and SDoMH Trainer', name='MH Act', icon='/_blob/8b1d1e70b6c61bcdee4f8bd886eab9c9', before='/_blob/117c0a0ae71114b120379efa30c6c4fd',
    night='#071815', nightInk='#E8F0E9', tabInk='#A4B9B1', paper='#0D1D1B', surface='#142C28', tint='#1A3631', rule='#294740',
    ink='#E8F0E9', ink2='#C6D6CF', ink3='#A4B9B1', accent='#72C5A2', accentInk='#071815', accentSoft='#1D3D34', accentText='#94DDBC',
