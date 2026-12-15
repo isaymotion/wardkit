@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.4.1',
+    date: '2026-12-15',
+    title: 'Easier navigation',
+    items: [
+      { type: 'update', text: 'Calmer top bar on phones: menu, back and forward, then Ward Kit, Search and Aa in one row. Search opens full screen.' },
+      { type: 'update', text: 'Aa now opens a Display sheet with text size, light or dark mode and the colour themes in one place.' },
+      { type: 'update', text: 'New tab bar: Home, Scales, Legal, Discharge and More (menu, What’s new, Display, backup).' },
+      { type: 'feature', text: 'New home screen: search, a Resume card for your last unfinished scale or checklist, and tiles that show what each section holds.', href: '#/' },
+      { type: 'update', text: 'Scale answers with short labels sit in a two-column grid, and every screen has a simple link back to its section.' }
+    ]
+  },
+  {
     version: '0.4.0',
     date: '2026-12-15',
     title: 'Discharge and social needs',

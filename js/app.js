@@ -101,7 +101,10 @@
     alert: '<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>',
     map: '<path d="M9 4l-5 2v14l5-2 6 2 5-2V4l-5 2zM9 4v14M15 6v14"/>',
     door: '<path d="M5 21V4h10v17M15 8h4v13M3 21h18M11 13v.5"/>',
-    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    chevron: '<path d="M9 5l7 7-7 7"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>'
   };
   function icon(name, cls) {
     return '<svg class="' + (cls || 'nav-ico') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.star) + '</svg>';
@@ -163,7 +166,7 @@
     }
     var opts = document.querySelectorAll('[data-theme-opt]');
     for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-pressed', opts[i].getAttribute('data-theme-opt') === mode ? 'true' : 'false');
-    var radios = document.querySelectorAll('input[name="theme"]');   // the Theme segment on the About page
+    var radios = document.querySelectorAll('input[name="theme"],input[name="panelTheme"]');   // Theme segments: About page and Display panel
     for (var j = 0; j < radios.length; j++) radios[j].checked = radios[j].value === mode;
   }
   function setTheme(mode) {
@@ -211,16 +214,24 @@
     document.body.appendChild(panel);
     function build() {
       var cur = String(store.get('textSize', '100'));
-      panel.setAttribute('aria-label', t('textsize.title'));
-      panel.innerHTML = '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
+      var th = document.documentElement.getAttribute('data-theme') || 'auto';
+      panel.setAttribute('aria-label', t('display.title'));
+      panel.innerHTML = '<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head"><h2 class="sheet__title">' + esc(t('display.title')) + '</h2><button type="button" class="btn sheet__done" data-close-panel>' + esc(t('display.done')) + '</button></div>' +
+        '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
         return '<label><input type="radio" name="textSize" value="' + z[0] + '"' + (cur === z[0] ? ' checked' : '') + '><span style="font-size:' + (0.82 + i * 0.1).toFixed(2) + 'rem">' + esc(t(z[1])) + '</span></label>';
+      }).join('') + '</div>' +
+        '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
+        return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
       }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) open(); else close(); });
+    panel.addEventListener('click', function (e) { if (e.target.closest('[data-close-panel]')) { close(); btn.focus(); } });
+    window.openDisplayPanel = function () { setTimeout(open, 0); };
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
+      if (e.target.name === 'panelTheme') setTheme(e.target.value);
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }
     });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
@@ -302,6 +313,13 @@
   document.getElementById('nav-close').addEventListener('click', function () { closeDrawer(); if (menuBtn) menuBtn.focus(); });
   backdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) { closeDrawer(); if (menuBtn) menuBtn.focus(); } });
+  sidenav.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-more]');
+    if (!m) return;
+    closeDrawer();
+    if (m.getAttribute('data-more') === 'display' && window.openDisplayPanel) window.openDisplayPanel();
+    if (m.getAttribute('data-more') === 'backup') { var bk = document.getElementById('backup'); if (bk) bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
   sidenav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) closeDrawer(); });
   var collapseBtn = document.getElementById('collapse-btn');   // desktop: hide/show the docked sidebar
   function labelCollapse() {
@@ -349,6 +367,10 @@
         return '<li><a class="nav-item" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + icon('external') + '<span>' + esc(a.name) + '</span><span class="sr-only"> ' + esc(t('nav.newTab')) + '</span></a></li>';
       }).join('') + '</ul></div>';
     }
+    html += '<div class="nav-group nav-group--more"><ul>' +
+      '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
+      '</ul></div>';
     document.getElementById('sidenav-body').innerHTML = html;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     var key = currentKey();
@@ -461,9 +483,19 @@
     }
   });
   suggestBox.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  /* Phones: the search field lives behind the top bar's search icon and opens full screen */
+  function isPhone() { return window.matchMedia('(max-width: 720px)').matches; }
+  function openSearch() { document.body.classList.add('search-open'); qInput.focus(); if (qInput.value.trim()) openSuggest(qInput.value); }
+  function closeSearch() { document.body.classList.remove('search-open'); closeSuggest(); }
+  window.openSearch = function () { if (isPhone()) openSearch(); else { qInput.focus(); qInput.select(); } };
+  var searchBtn = document.getElementById('search-btn'), searchCancel = document.getElementById('search-cancel');
+  if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(); });
+  if (searchCancel) searchCancel.addEventListener('click', function () { qInput.value = ''; closeSearch(); if (searchBtn) searchBtn.focus(); });
+  qInput.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('search-open')) closeSearch(); });
+  window.addEventListener('hashchange', function () { if (document.body.classList.contains('search-open')) closeSearch(); });
   qInput.addEventListener('blur', function () { setTimeout(closeSuggest, 120); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.matches && e.target.matches('input, textarea, select'))) { e.preventDefault(); qInput.focus(); qInput.select(); }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.matches && e.target.matches('input, textarea, select'))) { e.preventDefault(); window.openSearch(); qInput.select(); }
   });
 
   /* ===== Views ===== */
@@ -473,23 +505,41 @@
   var SHELL_TITLES = { 'whats-new': 'nav.whatsNew', about: 'nav.about', search: 'search.title' };
 
   VIEWS.home = function () {
-    var tiles = NAV.filter(function (n) { return n.tile !== false && n.href !== '#/'; });
-    var first = tiles[0];
-    var latest = CHANGELOG[0];
-    return '<section class="hero"><div class="wrap hero__inner">' +
-        '<h1>' + esc(APP_NAME) + '</h1>' +
-        '<p class="hero__lead">Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharge planning in one place for first, second and third years at MMWGH.</p>' +
-        (first ? '<p><a class="btn btn--solid" href="' + esc(first.href) + '">' + esc(navLabel(first)) + '</a></p>' : '') +
-      '</div></section>' +
-      '<div class="wrap home">' +
-        (tiles.length
-          ? '<h2 class="home__h">' + esc(t('home.explore')) + '</h2><div class="cards">' + tiles.map(function (n) {
-              return '<a class="card tile" href="' + esc(n.href) + '">' + icon(n.icon, 'tile__ico') + '<h3>' + esc(navLabel(n)) + '</h3></a>';
-            }).join('') + '</div>'
-          : '<div class="empty"><h2>' + esc(t('home.emptyTitle')) + '</h2><p>' + esc(t('home.emptyText')) + '</p></div>') +
-        '<a class="card news-strip" href="#/whats-new"><span class="badge" data-badge="news" hidden></span><strong>' + esc(t('nav.whatsNew')) + '</strong>' +
-          (latest ? '<span class="muted">' + esc(tf('home.latest', { title: latest.title, version: latest.version })) + '</span>' : '') + '</a>' +
-      '</div>';
+    var scs = window.SCALES || [], latest = CHANGELOG[0], unseen = unseenNews().length;
+    var resume = null;
+    scs.forEach(function (sc) {
+      if (resume || !sc.items) return;
+      var d = store.get(draftKey(sc.id), null);
+      if (!d || typeof d !== 'object') return;
+      var ev = evaluate(sc, d);
+      if (ev.answered) resume = { href: '#/scales/' + sc.id, title: sc.name, meta: ev.answered + ' of ' + ev.need + ' rated' };
+    });
+    if (!resume) {
+      var dd = store.get('discharge.draft', null);
+      if (dd && Object.keys(dd).length) { var c = dcCount(dd); resume = { href: '#/discharge', title: 'Discharge checklist', meta: (c.done + c.na) + ' of ' + c.total + ' ticked' }; }
+    }
+    var label = store.get('scales.lastLabel', '');
+    var savedN = getResults().length, dcN = dcSaved().length;
+    function tile(href, ico, title, meta) {
+      return '<a class="hub" href="' + href + '">' + icon(ico, 'hub__ico') + '<span class="hub__t">' + esc(title) + '</span><span class="hub__m">' + esc(meta) + '</span></a>';
+    }
+    var coming = Object.keys(COMING).map(function (k) { return COMING[k].title.replace(' protocols', ''); }).join(' · ');
+    return '<div class="wrap home2">' +
+      '<div class="home2__head"><p class="home2__eyebrow">Psychiatry · ' + esc((window.HOSPITAL || {}).shortName || 'MMWGH') + '</p><h1 class="home2__h">What do you need on the ward?</h1></div>' +
+      '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Scales, MH Act situations, checklist…</span></button>' +
+      (resume ? '<a class="resume" href="' + resume.href + '"><span class="resume__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="resume__body"><span class="resume__k">Resume</span><span class="resume__t">' + esc(resume.title) + (label ? ' · ' + esc(label) : '') + '</span><span class="resume__m">' + esc(resume.meta) + ' · draft on this device</span></span>' + icon('chevron', 'resume__go') + '</a>' : '') +
+      '<div class="hubs">' +
+        tile('#/legal', 'gavel', 'Legal', SITS.length + ' situations · MH Act') +
+        tile('#/scales', 'gauge', 'Scales', scs.filter(function (x) { return x.items; }).length + ' scales' + (savedN ? ' · ' + savedN + ' saved' : '')) +
+        tile('#/discharge', 'door', 'Discharge', dcItems().length + '-item checklist' + (dcN ? ' · ' + dcN + ' saved' : '')) +
+        '<a class="hub hub--soon" href="#/protocols">' + icon('clock', 'hub__ico') + '<span class="hub__t">' + esc(coming) + '</span><span class="hub__m">Coming January 2027</span></a>' +
+      '</div>' +
+      (latest ? '<a class="home2__news" href="#/whats-new">' + (unseen ? '<span class="home2__dot" aria-hidden="true"></span>' : '') + '<span>New in ' + esc(latest.version) + ': ' + esc(latest.title) + '</span><span class="home2__see">See</span></a>' : '') +
+    '</div>';
+  };
+  AFTER.home = function () {
+    var b = document.querySelector('[data-open-search]');
+    if (b) b.addEventListener('click', function () { if (window.openSearch) window.openSearch(); });
   };
 
   VIEWS['whats-new'] = function () {
@@ -663,7 +713,7 @@
   function legalSituationView(id) {
     var s = null; SITS.forEach(function (x) { if (x.id === id) s = x; });
     if (!s) return missingView();
-    return '<div class="wrap page legal"><p class="crumb"><a href="#/legal">Legal</a> / ' + esc(s.title) + '</p>' +
+    return '<div class="wrap page legal">' + crumb('#/legal', 'Legal') + '' +
       '<header class="page__head"><h1>' + esc(s.title) + '</h1><p>' + esc(s.when) + '</p></header>' +
       '<h2>Do it in MHact</h2><div class="mh-links mh-links--main">' + s.keys.map(function (k, i) { return mhLink(k, i === 0 ? 'btn btn--solid' : 'btn'); }).join('') + '</div>' +
       (s.note ? '<div class="callout"><p class="callout__title">Clinical half</p>' + esc(s.note) + '</div>' : '') +
@@ -672,7 +722,7 @@
       AID_NOTE + '</div>';
   }
   function legalCardView(id) {
-    return '<div class="wrap page legal"><p class="crumb"><a href="#/legal">Legal</a> / Pocket card</p>' +
+    return '<div class="wrap page legal">' + crumb('#/legal', 'Legal') + '' +
       '<header class="page__head"><h1>Pocket card</h1><p>From MHact.</p></header>' + pocketBlock([id], true) + AID_NOTE + '</div>';
   }
   AFTER.legal = function () { fillPocketSlots(); };
@@ -687,6 +737,7 @@
   /* ----- Scales tab ----- */
   var SCALES = window.SCALES || [];
   var SCALE_LINKS = window.SCALE_LINKS || [];
+  function crumb(href, label) { return '<p class="crumb"><a href="' + href + '">' + icon('back', 'crumb__ico') + esc(label) + '</a></p>'; }
   function scaleById(id) { for (var i = 0; i < SCALES.length; i++) if (SCALES[i].id === id) return SCALES[i]; return null; }
   function itemMax(it) { var m = 0; it.opts.forEach(function (o) { if (o[0] > m) m = o[0]; }); return m; }
   function itemMin(it) { var m = Infinity; it.opts.forEach(function (o) { if (o[0] < m) m = o[0]; }); return m; }
@@ -740,14 +791,14 @@
     var ans = store.get(draftKey(id), {}) || {};
     var labels = []; getResults().forEach(function (r) { if (labels.indexOf(r.label) < 0) labels.push(r.label); });
     var lastLabel = store.get('scales.lastLabel', '');
-    return '<div class="wrap page scale" data-scale="' + esc(sc.id) + '"><p class="crumb"><a href="#/scales">Scales</a> / ' + esc(sc.name) + '</p>' +
+    return '<div class="wrap page scale" data-scale="' + esc(sc.id) + '">' + crumb('#/scales', 'Scales') + '' +
       '<header class="page__head"><h1>' + esc(sc.name) + '</h1><p>' + esc(sc.full) + '. ' + esc(sc.use) + '</p></header>' +
       (sc.verified ? '' : '<div class="callout callout--caution"><p class="callout__title">Pending Dr. Navarro’s review</p>Item wording and severity bands are not yet signed off. Check against the original form before relying on them.</div>') +
       '<div class="card scale__meta"><p><strong>Rater:</strong> ' + esc(sc.rater) + '</p><p><strong>Time frame:</strong> ' + esc(sc.period) + '</p></div>' +
       '<form class="scale__form" autocomplete="off" onsubmit="return false">' + sc.items.map(function (it) {
         return '<fieldset class="item' + (it.total === false ? ' item--extra' : '') + '" id="item-' + it.n + '"><legend><span class="item__n">' + it.n + '</span><span class="item__t">' + esc(it.title) + (it.total === false ? ' <span class="muted">(not scored)</span>' : '') + '</span></legend>' +
           (it.hint ? '<p class="item__hint">' + esc(it.hint) + '</p>' : '') +
-          '<div class="opts">' + it.opts.map(function (o) {
+          '<div class="opts' + (it.opts.length <= 6 && it.opts.every(function (o) { return String(o[1] || '').length <= 26; }) ? ' opts--grid' : '') + '">' + it.opts.map(function (o) {
             var on = has(ans, it.n) && Number(ans[it.n]) === o[0];
             return '<label class="opt"><input type="radio" name="i' + it.n + '" value="' + o[0] + '"' + (on ? ' checked' : '') + '><span class="opt__s">' + o[0] + '</span><span class="opt__l">' + esc(o[1] || '—') + '</span></label>';
           }).join('') + '</div></fieldset>';
@@ -843,7 +894,7 @@
     var rows = getResults(), by = {};
     rows.forEach(function (r) { (by[r.label] = by[r.label] || []).push(r); });
     var labels = Object.keys(by).sort();
-    return '<div class="wrap page"><p class="crumb"><a href="#/scales">Scales</a> / Saved results</p><header class="page__head"><h1>Saved results</h1><p>Stored only on this device, under code labels. Delete a label when the patient is discharged.</p></header>' +
+    return '<div class="wrap page">' + crumb('#/scales', 'Scales') + '<header class="page__head"><h1>Saved results</h1><p>Stored only on this device, under code labels. Delete a label when the patient is discharged.</p></header>' +
       (labels.length ? labels.map(function (l) {
         var list = by[l].slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
         return '<div class="card saved"><div class="saved__head"><h2>' + esc(l) + '</h2><button type="button" class="link-btn" data-del-label="' + esc(l) + '">Delete label</button></div>' +
