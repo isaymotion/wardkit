@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 14:30 (main at **v0.4.0** 40d5e9d: Discharge and social needs built; MMWGH protocols arrive January 2027 when she starts at the hospital; CIWA-Ar/scale sign-off mid-January)
+# Handoff: Ward Kit — updated 2026-12-15 14:05 (main and live at **v0.4.0** 40d5e9d; dev-tools 9d2a995+: Discharge and social needs built; MMWGH protocols arrive January 2027 when she starts at the hospital; CIWA-Ar/scale sign-off mid-January)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -59,7 +59,7 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Item | Status |
 |---|---|
 | Shell, icon, sw, backup | Done (v0.1.0) |
-| GitHub Pages | **On**; live serves **v0.3.0** (WebFetch of `/wardkit/data/app-meta.js`, 2026-12-15 13:15). MHact `/MHact/pocket.js` reachable with all 10 card ids |
+| GitHub Pages | **On**; live serves **v0.4.0** (WebFetch of `/wardkit/sw.js`, 2026-12-15 14:05). MHact `/MHact/pocket.js` reachable with all 10 card ids |
 | Colour themes | Done v0.3.0 (main e7c7ffb, from another chat): `js/skins.js`, 12 themes in Aa panel, saved in backups |
 | Baseline 2026-12-15 | Re-confirmed 13:44 in another fresh session (same results; dev-tools at bcf399a). On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
@@ -74,7 +74,7 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
 2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); all three batches logged (§15, §16b, §17). Still open: catatonia lorazepam ceiling (24 vs 30; one more OpenEvidence question offered); MMWGH choices on clozapine in fever and lithium repeat-level timing; Philippine sources need a direct local check. Add the CIWA-Ar "not reliable in delirium" note to the v0.3.1 sign-off list. Comparison only; never into Ward Kit without MMWGH protocol.
 3. **Deferred to mid-January 2027 (her choice, 15 Dec):** scale sign-off — CIWA-Ar bands (ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), the CIWA-Ar "not reliable in delirium or with coexisting medical illness" note, and the other scales; then set `verified:true` per approved scale → **v0.3.1**. A reminder is scheduled for 15 Jan 2027, 09:07 Manila (trigger `trig_01VGbqybMS5U1kjfpeDdqEtt`, delivered to the 15 Dec chat). **Don't ask her before then** unless she raises it.
-4. ~~Discharge~~ done v0.4.0. Optional: she checks `#/discharge` on her phone (live deploy not yet confirmed by WebFetch at time of writing). Nothing more is buildable until January without new input from her.
+4. ~~Discharge~~ done v0.4.0. Live deploy confirmed (sw.js wardkit-0.4.0). Optional: she checks `#/discharge` on her phone. Nothing more is buildable until January without new input from her.
 5. **January 2027:** MMWGH ACIU/ER, restraint, med-monitoring (and discharge) protocols arrive when she starts at MMWGH → build Protocols (**v0.5.0**), then Meds (**v0.6.0**), then By post; add Discharge clinical items (follow-up interval, medicine supply, MMWGH form numbers) as new items in `data/discharge.js`, and drop/adjust the `pending` callout. Before each release, `git fetch` main: other chats push to it.
 
 ## 8. Pitfalls learned
