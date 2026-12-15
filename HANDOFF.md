@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 (main at v0.3.0 colour themes; OpenEvidence gap check done)
+# Handoff: Ward Kit — updated 2026-12-15 afternoon (main at v0.3.0, live 0.3.0; baseline re-confirmed; OpenEvidence follow-up prompt given)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -58,22 +58,22 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Item | Status |
 |---|---|
 | Shell, icon, sw, backup | Done (v0.1.0) |
-| GitHub Pages | **On** (checked 2026-12-15 midday: live served v0.2.1; v0.3.0 pushed after; MHact `/MHact/pocket.js` reachable with all 10 card ids) |
+| GitHub Pages | **On**; live serves **v0.3.0** (WebFetch of `/wardkit/data/app-meta.js`, 2026-12-15 13:15). MHact `/MHact/pocket.js` reachable with all 10 card ids |
 | Colour themes | Done v0.3.0 (main e7c7ffb, from another chat): `js/skins.js`, 12 themes in Aa panel, saved in backups |
-| Baseline 2026-12-15 | On main e7c7ffb: test_legal, test_scales, check_design `--browser`, check_sw all pass |
+| Baseline 2026-12-15 | On main e7c7ffb, re-run 13:14 in a fresh session: test_legal (10 cards, ER 6), test_scales (PHQ-9 13/27 Moderate, 3 trend rows, `ERR []`), check_design `--browser` PASS, check_sw PASS. test_legal's only errors are the blocked Google Fonts loads (expected) |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
 | Scales tab | Done v0.2.1 (main 7986ce7): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS; flags, copy line, code-label save, trend SVG + table, saved page. YMRS + MoCA link only. All `verified:false` |
 | Source check of scales | Done; corrections applied in 0.2.1 |
 | Meds, ACIU/ER protocols | Placeholders; waiting for MMWGH protocol documents |
 | By post, Discharge | Placeholders |
-| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists |
+| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc); waiting for her to paste the answers back |
 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
-2. ~~OpenEvidence gap check~~ done. If she brings back answers to the follow-up questions, add them to `claude/openevidence-gap-check.md` and re-check §11 conflicts. Comparison only; never into Ward Kit without MMWGH protocol.
-3. Scale sign-off with her: bands per scale (CIWA-Ar from MMWGH protocol; OpenEvidence shows two banding systems, ASAM <10/10–18/≥19 vs <8/8–15/>15), then set `verified:true` per approved scale → **v0.3.1**.
+2. ~~OpenEvidence gap check~~ done; prompt for the gaps given (gap-check doc §14). **Blocked on her:** when she pastes the answers, add them to `claude/openevidence-gap-check.md` and re-check §11 conflicts. Comparison only; never into Ward Kit without MMWGH protocol.
+3. **Blocked on her:** scale sign-off — bands per scale (CIWA-Ar: ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), then set `verified:true` per approved scale → **v0.3.1**. Asked her on 2026-12-15.
 4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
-5. Then By post and Discharge (links to MHact screen, lib, mhaPathways).
+5. Then By post and Discharge (links to MHact screen, lib, mhaPathways). Content needs her confirmation first (recipe step 1); not started.
 
 ## 8. Pitfalls learned
 - isaymotion.github.io and openevidence.com share links are not reachable from the sandbox; `gh api` for Pages/settings is blocked. Read repos by cloning.
