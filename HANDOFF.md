@@ -1,4 +1,6 @@
 # Handoff — updated 2026-12-16 07:15 Manila
+
+16 Dec session: restored wardkit (main 1b5263c), wk-dev (dev-tools 2f0d7e3), mhact; Ward Kit tests clean (10/6, 13/27, 3 rows, 3/14, 1→0, PESO 4, ERR []). No protocols attached. New-app suggestions recapped; waiting for her choice (Residency Portfolio, Topic Review qbank, Ward Kit By post/GND, live sw.js check).
 Two threads: (A) **navigation refresh rollout** across her apps — **all 9 apps done 15 Dec** (Ward Kit, Kaplan, Stahl, DSM-5-TR, Shea, MSE, Usap Tayo, MHact, PsychInterview); (B) **Ward Kit** feature work (waiting for MMWGH protocols, January 2027).
 
 ## 1. Project and audience
