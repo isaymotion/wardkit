@@ -1,4 +1,4 @@
-# Handoff — updated 2026-12-15 18:15 Manila
+# Handoff — updated 2026-12-16 07:15 Manila
 Two threads: (A) **navigation refresh rollout** across her apps — **all 9 apps done 15 Dec** (Ward Kit, Kaplan, Stahl, DSM-5-TR, Shea, MSE, Usap Tayo, MHact, PsychInterview); (B) **Ward Kit** feature work (waiting for MMWGH protocols, January 2027).
 
 ## 1. Project and audience
@@ -75,8 +75,10 @@ Ward Kit passing (v0.4.2): 10 pocket cards, ER 6; PHQ-9 13/27 Moderate, 3 trend 
 3a. Possible follow-ups (not asked): app-design skill's components.md §0 "shipped" list could add the five apps; Shea has no daily new-card limit (Kaplan uses 20) — offered, not requested.
 4. January 2027: MMWGH protocols → Ward Kit Protocols v0.5.0, Meds v0.6.0, By post, Discharge clinical items.
 
-## 3b. Facts for the five (from the 15 Dec clones)
-| App | Version / sw | Storage | Tabs today | Notes |
+**Very next step:** nothing is in progress. Ask her what's next, or do step 3 (live sw.js check). For any later change to one of the 9 apps: clone, `git fetch --depth 5 origin main` first, follow §2 release rules (Shea next = 11.5.2, MSE 6.4.1, Usap Tayo 3.22.1, MHact sw `mh-trainer-v34`, PsychInterview `case-mse-v50` + NEWS entry, Ward Kit 0.4.3).
+
+## 3b. Facts for the five (as they were BEFORE the 15 Dec refresh; storage keys and ids still valid, versions/tabs now superseded by §6)
+| App | Version / sw (before) | Storage | Tabs (before) | Notes |
 |---|---|---|---|---|
 | MSE `msetrainer` | 6.3.0, `mse-trainer-6.3.0` | `mse:v1:` + legacy `mse-trainer-v1`, `mse-trainer-session` | Home, Practice, Glossary, Progress, Menu | 1269 cases (56 Tagalog), 625 terms; ids #q #suggest #theme-btn #textSizeBtn #menu-btn #collapse-btn; drawer ≤999px |
 | Usap Tayo `tagalog` | 3.21.0, `usaptayo-3.21.0` (+KEEP `usaptayo-audio`) | single `usaptayo.v1` | Home, Psychiatry, Practice, Cards, More | 85 lessons, 44 psych sections, 7 cases; #gsearch #gsuggest #themeBtn; icon logo-96.png; big repo (~14k files) |
