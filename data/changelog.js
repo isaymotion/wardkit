@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.2.0',
+    date: '2026-12-15',
+    title: 'Scales',
+    items: [
+      { type: 'feature', text: 'Seven free-to-use scales: BPRS, HAM-D 17, YMRS, PHQ-9, GAD-7, CIWA-Ar and AIMS, with live total, severity band and source.', href: '#/scales' },
+      { type: 'feature', text: 'Red flags as you score: PHQ-9 item 9 and HAM-D item 3 (suicide), CIWA-Ar disorientation and hallucinations, AIMS Schooler-Kane threshold.' },
+      { type: 'feature', text: 'Copy result: one line with total, band, item scores and flags, ready to paste into a note.' },
+      { type: 'feature', text: 'Save results under a code label (never a name) and see the trend chart and table over follow-ups. Saved results stay on this device and are in the backup file.' },
+      { type: 'content', text: 'Item wording and severity bands are marked “pending review” until Dr. Navarro signs them off. MoCA is a link only (licensed).' }
+    ]
+  },
+  {
     version: '0.1.0',
     date: '2026-12-15',
     title: 'First release: app shell and Legal tab',

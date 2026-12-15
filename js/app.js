@@ -680,9 +680,189 @@
   });
   SITS.forEach(function (s) { SEARCH_INDEX.push({ title: s.title, text: s.when + ' ' + (s.note || '') + ' ' + s.keys.map(function (k) { return (MHTABS[k] || {}).label || k; }).join(' '), href: '#/legal/' + s.id, kind: 'Legal' }); });
 
+  /* ----- Scales tab ----- */
+  var SCALES = window.SCALES || [];
+  var SCALE_LINKS = window.SCALE_LINKS || [];
+  function scaleById(id) { for (var i = 0; i < SCALES.length; i++) if (SCALES[i].id === id) return SCALES[i]; return null; }
+  function itemMax(it) { var m = 0; it.opts.forEach(function (o) { if (o[0] > m) m = o[0]; }); return m; }
+  function itemMin(it) { var m = Infinity; it.opts.forEach(function (o) { if (o[0] < m) m = o[0]; }); return m; }
+  function scoredItems(sc) { return sc.items.filter(function (it) { return it.total !== false; }); }
+  function scaleMax(sc) { return scoredItems(sc).reduce(function (a, it) { return a + itemMax(it); }, 0); }
+  function scaleMin(sc) { return scoredItems(sc).reduce(function (a, it) { return a + itemMin(it); }, 0); }
+  function bandFor(sc, total) { for (var i = 0; i < sc.bands.length; i++) if (total >= sc.bands[i].min && total <= sc.bands[i].max) return sc.bands[i].label; return ''; }
+  function draftKey(id) { return 'scales.draft.' + id; }
+  function getResults() { var r = store.get('scales.results', []); return Array.isArray(r) ? r : []; }
+  function cleanLabel(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function looksLikeName(s) { return /^[A-Za-zÑñ.'-]{2,}( [A-Za-zÑñ.'-]{2,})+$/.test(s); }   // two or more words of letters only
+
+  function evaluate(sc, ans) {
+    var total = 0, answered = 0, need = scoredItems(sc).length, flags = [];
+    scoredItems(sc).forEach(function (it) { if (has(ans, it.n)) { total += Number(ans[it.n]); answered++; } });
+    (sc.flags || []).forEach(function (f) { if (has(ans, f.item) && Number(ans[f.item]) >= f.min && flags.indexOf(f.text) < 0) flags.push(f.text); });
+    if (sc.rule === 'schooler-kane') {
+      var two = 0, three = 0;
+      [1, 2, 3, 4, 5, 6, 7].forEach(function (n) { var v = Number(ans[n] || 0); if (v >= 2) two++; if (v >= 3) three++; });
+      if (two >= 2 || three >= 1) flags.push('Ratings meet the Schooler-Kane threshold for probable tardive dyskinesia. Confirm at least 3 months of antipsychotic exposure and rule out other causes before diagnosing.');
+    }
+    return { total: total, answered: answered, need: need, complete: answered === need, band: answered === need ? bandFor(sc, total) : '', flags: flags };
+  }
+  function resultText(sc, ans, ev) {
+    var parts = [sc.name + ' (' + todayISO() + '): total ' + ev.total + '/' + scaleMax(sc) + (ev.band ? ', ' + ev.band : '') + (ev.complete ? '' : ' [incomplete: ' + ev.answered + '/' + ev.need + ' items]') + '.'];
+    parts.push('Items: ' + sc.items.filter(function (it) { return has(ans, it.n); }).map(function (it) { return it.n + '=' + ans[it.n]; }).join(', ') + '.');
+    ev.flags.forEach(function (f) { parts.push('Note: ' + f); });
+    return parts.join(' ');
+  }
+
+  TITLES.scales = 'Scales';
+  VIEWS.scales = function (id, sub, label) {
+    if (id === 'saved') return scalesSavedView(sub);
+    if (id) return scaleFormView(id);
+    var res = getResults();
+    return '<div class="wrap page"><header class="page__head"><h1>Scales</h1><p>Score at the bedside, see the band and any red flags, copy the result into your note, and follow a patient’s trend under a code label.</p></header>' +
+      AID_NOTE +
+      '<div class="sit-list">' + SCALES.map(function (sc) {
+        return '<a class="row sit" href="#/scales/' + esc(sc.id) + '"><span class="scale-badge">' + esc(sc.name) + '</span><span><h3>' + esc(sc.full) + '</h3><p>' + esc(sc.use) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>';
+      }).join('') + '</div>' +
+      '<h2>Saved results</h2>' + (res.length ? '<p><a class="btn" href="#/scales/saved">Open saved results (' + res.length + ')</a></p>' : '<p class="muted">None yet. Saved results stay on this device and are included in the backup file.</p>') +
+      '<h2>Licensed scales (link only)</h2>' + SCALE_LINKS.map(function (l) {
+        return '<p><a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ' + icon('external', 'btn-ico') + '</a><br><span class="muted">' + esc(l.note) + '</span></p>';
+      }).join('') + '</div>';
+  };
+
+  function scaleFormView(id) {
+    var sc = scaleById(id);
+    if (!sc) return missingView();
+    var ans = store.get(draftKey(id), {}) || {};
+    var labels = []; getResults().forEach(function (r) { if (labels.indexOf(r.label) < 0) labels.push(r.label); });
+    var lastLabel = store.get('scales.lastLabel', '');
+    return '<div class="wrap page scale" data-scale="' + esc(sc.id) + '"><p class="crumb"><a href="#/scales">Scales</a> / ' + esc(sc.name) + '</p>' +
+      '<header class="page__head"><h1>' + esc(sc.name) + '</h1><p>' + esc(sc.full) + '. ' + esc(sc.use) + '</p></header>' +
+      (sc.verified ? '' : '<div class="callout callout--caution"><p class="callout__title">Pending Dr. Navarro’s review</p>Item wording and severity bands are not yet signed off. Check against the original form before relying on them.</div>') +
+      '<div class="card scale__meta"><p><strong>Rater:</strong> ' + esc(sc.rater) + '</p><p><strong>Time frame:</strong> ' + esc(sc.period) + '</p></div>' +
+      '<form class="scale__form" autocomplete="off" onsubmit="return false">' + sc.items.map(function (it) {
+        return '<fieldset class="item' + (it.total === false ? ' item--extra' : '') + '" id="item-' + it.n + '"><legend><span class="item__n">' + it.n + '</span><span class="item__t">' + esc(it.title) + (it.total === false ? ' <span class="muted">(not scored)</span>' : '') + '</span></legend>' +
+          (it.hint ? '<p class="item__hint">' + esc(it.hint) + '</p>' : '') +
+          '<div class="opts">' + it.opts.map(function (o) {
+            var on = has(ans, it.n) && Number(ans[it.n]) === o[0];
+            return '<label class="opt"><input type="radio" name="i' + it.n + '" value="' + o[0] + '"' + (on ? ' checked' : '') + '><span class="opt__s">' + o[0] + '</span><span class="opt__l">' + esc(o[1] || '—') + '</span></label>';
+          }).join('') + '</div></fieldset>';
+      }).join('') + '</form>' +
+      '<div class="scoremini" aria-hidden="true"><span class="scoremini__t" id="sm-total"></span><span class="scoremini__b" id="sm-band"></span><a class="scoremini__f" id="sm-flags" href="#" hidden></a></div>' +
+      '<div class="scorebar" id="sc-result" aria-live="polite"><div class="scorebar__main"><span class="scorebar__total" id="sc-total"></span><span class="scorebar__band" id="sc-band"></span></div><div class="scorebar__flags" id="sc-flags"></div>' +
+        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="sc-copy">Copy result</button><button type="button" class="btn" id="sc-clear">Clear</button></div><p class="scorebar__status muted" id="sc-status" role="status"></p></div>' +
+      '<h2>Save to a code label</h2><div class="card save">' +
+        '<label class="field" for="sc-label"><span>Code label (no names, initials or hospital numbers). Example: MW-B12 or ACIU1-03.</span><input id="sc-label" maxlength="24" list="sc-labels" value="' + esc(lastLabel) + '" placeholder="e.g. MW-B12"></label>' +
+        '<datalist id="sc-labels">' + labels.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('') + '</datalist>' +
+        '<label class="field" for="sc-date"><span>Date rated</span><input type="date" id="sc-date" value="' + todayISO() + '"></label>' +
+        '<p><button type="button" class="btn btn--solid" id="sc-save">Save result</button></p><p class="muted" id="sc-save-status" role="status"></p>' +
+        '<div id="sc-trend"></div></div>' +
+      '<h2>Source</h2><div class="prose small"><p>' + esc(sc.source) + '</p><p><strong>Use:</strong> ' + esc(sc.licence) + '</p>' +
+        (sc.bandsSource ? '<p><strong>Bands:</strong> ' + esc(sc.bandsSource) + '</p>' : '') + (sc.change ? '<p><strong>Change:</strong> ' + esc(sc.change) + '</p>' : '') + '</div></div>';
+  }
+
+  function trendSVG(sc, rows) {   // one series; values over dates. Hover/tap on a point shows date and total (title + focus).
+    var W = 320, H = 140, pl = 34, pr = 12, pt = 12, pb = 26, mn = scaleMin(sc), mx = scaleMax(sc);
+    var n = rows.length, x = function (i) { return pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)); };
+    var y = function (v) { return pt + (H - pt - pb) * (1 - (v - mn) / Math.max(1, mx - mn)); };
+    var grid = [mn, Math.round((mn + mx) / 2), mx].map(function (v) { return '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="tr-grid"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" class="tr-ax" text-anchor="end">' + v + '</text>'; }).join('');
+    var path = rows.map(function (r, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.total).toFixed(1); }).join(' ');
+    var pts = rows.map(function (r, i) {
+      return '<g class="tr-pt" tabindex="0"><title>' + esc(r.date + ': ' + r.total + (r.band ? ' (' + r.band + ')' : '')) + '</title><circle cx="' + x(i) + '" cy="' + y(r.total) + '" r="12" class="tr-hit"/><circle cx="' + x(i) + '" cy="' + y(r.total) + '" r="4.5" class="tr-dot"/></g>';
+    }).join('');
+    var first = rows[0], last = rows[n - 1];
+    var xl = '<text x="' + x(0) + '" y="' + (H - 6) + '" class="tr-ax" text-anchor="' + (n === 1 ? 'middle' : 'start') + '">' + esc(first.date.slice(5)) + '</text>' + (n > 1 ? '<text x="' + x(n - 1) + '" y="' + (H - 6) + '" class="tr-ax" text-anchor="end">' + esc(last.date.slice(5)) + '</text>' : '');
+    return '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(sc.name + ' totals over time') + '">' + grid + '<path d="' + path + '" class="tr-line"/>' + pts + xl + '</svg>';
+  }
+  function renderTrend(sc, label) {
+    var box = document.getElementById('sc-trend'); if (!box) return;
+    label = cleanLabel(label);
+    if (!label) { box.innerHTML = ''; return; }
+    var rows = getResults().filter(function (r) { return r.scale === sc.id && r.label === label; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.at - b.at; });
+    if (!rows.length) { box.innerHTML = '<p class="muted">No saved ' + esc(sc.name) + ' results for ' + esc(label) + ' yet.</p>'; return; }
+    var base = rows[0].total, last = rows[rows.length - 1].total, mn = scaleMin(sc);
+    var pct = base - mn > 0 ? Math.round(100 * (base - last) / (base - mn)) : null;
+    box.innerHTML = '<h3 class="tr-h">' + esc(label) + ' · ' + esc(sc.name) + ' trend</h3>' + trendSVG(sc, rows) +
+      (rows.length > 1 && pct !== null ? '<p class="muted">Change from first saved: ' + (pct >= 0 ? pct + '% lower' : (-pct) + '% higher') + (mn ? ' (counted from the scale floor of ' + mn + ')' : '') + '.</p>' : '') +
+      '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Total</th><th>Band</th></tr></thead><tbody>' + rows.slice().reverse().map(function (r) {
+        return '<tr><td>' + esc(r.date) + '</td><td>' + r.total + (r.complete ? '' : ' *') + '</td><td>' + esc(r.band || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (rows.some(function (r) { return !r.complete; }) ? '<p class="muted small">* saved with items missing</p>' : '');
+  }
+
+  AFTER.scales = function (id) {
+    var sc = scaleById(id); if (!sc) return;
+    var form = main.querySelector('.scale__form');
+    var ans = store.get(draftKey(id), {}) || {};
+    function refresh() {
+      var ev = evaluate(sc, ans);
+      document.getElementById('sc-total').textContent = ev.total + ' / ' + scaleMax(sc);
+      document.getElementById('sc-band').textContent = ev.complete ? (ev.band || 'Complete') : ev.answered + ' of ' + ev.need + ' items rated';
+      document.getElementById('sm-total').textContent = ev.total + '/' + scaleMax(sc);
+      document.getElementById('sm-band').textContent = ev.complete ? (ev.band || 'Complete') : ev.answered + '/' + ev.need + ' rated';
+      var smf = document.getElementById('sm-flags'); smf.hidden = !ev.flags.length; smf.textContent = '⚠ ' + ev.flags.length + ' flag' + (ev.flags.length > 1 ? 's' : '');
+      document.getElementById('sc-flags').innerHTML = ev.flags.map(function (f) { return '<p class="flag">' + icon('alert', 'btn-ico') + ' ' + esc(f) + '</p>'; }).join('');
+    }
+    form.addEventListener('change', function (e) {
+      var m = /^i(\d+)$/.exec(e.target.name || ''); if (!m) return;
+      ans[m[1]] = Number(e.target.value); store.set(draftKey(id), ans); refresh();
+    });
+    document.getElementById('sc-copy').addEventListener('click', function () {
+      var txt = resultText(sc, ans, evaluate(sc, ans)), st = document.getElementById('sc-status');
+      function ok() { st.textContent = 'Copied. Paste it into your note.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { st.textContent = txt; });
+      else st.textContent = txt;
+    });
+    document.getElementById('sc-clear').addEventListener('click', function () {
+      ans = {}; store.del(draftKey(id));
+      Array.prototype.forEach.call(form.querySelectorAll('input:checked'), function (i) { i.checked = false; });
+      document.getElementById('sc-status').textContent = 'Cleared.'; refresh();
+    });
+    document.getElementById('sm-flags').addEventListener('click', function (e) { e.preventDefault(); document.getElementById('sc-result').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    var lab = document.getElementById('sc-label');
+    lab.addEventListener('input', function () { renderTrend(sc, lab.value); });
+    document.getElementById('sc-save').addEventListener('click', function () {
+      var st = document.getElementById('sc-save-status'), l = cleanLabel(lab.value), ev = evaluate(sc, ans);
+      if (!l) { st.textContent = 'Add a code label first.'; lab.focus(); return; }
+      if (looksLikeName(l)) { st.textContent = 'That looks like a name. Use a code such as MW-B12 instead.'; lab.focus(); return; }
+      if (!ev.answered) { st.textContent = 'Rate at least one item first.'; return; }
+      var date = document.getElementById('sc-date').value || todayISO();
+      var rows = getResults();
+      rows.push({ scale: sc.id, label: l, date: date, at: Date.now(), total: ev.total, band: ev.band, complete: ev.complete, items: JSON.parse(JSON.stringify(ans)) });
+      store.set('scales.results', rows); store.set('scales.lastLabel', l);
+      st.textContent = 'Saved for ' + l + ' on ' + date + (ev.complete ? '.' : ' (incomplete).');
+      renderTrend(sc, l);
+    });
+    refresh(); renderTrend(sc, lab.value);
+  };
+
+  function scalesSavedView() {
+    var rows = getResults(), by = {};
+    rows.forEach(function (r) { (by[r.label] = by[r.label] || []).push(r); });
+    var labels = Object.keys(by).sort();
+    return '<div class="wrap page"><p class="crumb"><a href="#/scales">Scales</a> / Saved results</p><header class="page__head"><h1>Saved results</h1><p>Stored only on this device, under code labels. Delete a label when the patient is discharged.</p></header>' +
+      (labels.length ? labels.map(function (l) {
+        var list = by[l].slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        return '<div class="card saved"><div class="saved__head"><h2>' + esc(l) + '</h2><button type="button" class="link-btn" data-del-label="' + esc(l) + '">Delete label</button></div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scale</th><th>Total</th><th>Band</th></tr></thead><tbody>' + list.map(function (r) {
+            var sc = scaleById(r.scale) || { name: r.scale, id: r.scale };
+            return '<tr><td>' + esc(r.date) + '</td><td><a href="#/scales/' + esc(sc.id) + '">' + esc(sc.name) + '</a></td><td>' + r.total + (r.complete ? '' : ' *') + '</td><td>' + esc(r.band || '') + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>';
+      }).join('') : '<div class="empty"><h2>Nothing saved</h2><p>Score a scale and save it under a code label.</p></div>') + '</div>';
+  }
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-del-label]') : null;
+    if (!b) return;
+    var l = b.getAttribute('data-del-label');
+    if (!window.confirm('Delete all saved results for ' + l + '?')) return;
+    store.set('scales.results', getResults().filter(function (r) { return r.label !== l; }));
+    route({ keepScroll: true });
+  });
+  SCALES.forEach(function (sc) {
+    SEARCH_INDEX.push({ title: sc.name + ': ' + sc.full, text: sc.use + ' ' + sc.items.map(function (it) { return it.title; }).join(' '), href: '#/scales/' + sc.id, kind: 'Scale' });
+  });
+
   /* ----- Tabs still to build (placeholders so the shell shows the whole plan) ----- */
   var COMING = {
-    scales: { title: 'Scales', text: 'Score BPRS, HAM-D, YMRS, PHQ-9, GAD-7, CIWA-Ar and AIMS, track trends over follow-ups under a pseudonymous label, and copy a result into your note. MoCA and other licensed scales will be links only.', next: 'Next to be built.' },
     meds: { title: 'Meds', text: 'Cross-taper planner, clozapine ANC tracker, lithium and valproate level reminders, LAI due dates.', next: 'Waiting for MMWGH’s medication monitoring protocols, so doses and intervals match the hospital.' },
     protocols: { title: 'ACIU/ER protocols', text: 'Agitation algorithm, restraint and seclusion timer with documentation, NMS, serotonin syndrome, catatonia (lorazepam challenge), alcohol and cannabis withdrawal.', next: 'Waiting for MMWGH’s ACIU/ER and restraint protocols. The legal half is already in Legal › Restraint.' },
     posts: { title: 'By post', text: 'Open MW, FW, GND, ACIU 1 and 2, ER triage or OPU and see that post’s most-used tools first.', next: 'Built once Scales and Protocols exist. Legal situations can already be filtered by post.' },

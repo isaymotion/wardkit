@@ -9,7 +9,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 | Tab | Status |
 |---|---|
 | Legal | Built (v0.1.0). Links into MHact; pocket cards read live from `/MHact/pocket.js` |
-| Scales | Next: BPRS, HAM-D, YMRS, PHQ-9, GAD-7, CIWA-Ar, AIMS |
+| Scales | Built (v0.2.0): BPRS, HAM-D 17, YMRS, PHQ-9, GAD-7, CIWA-Ar, AIMS; `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
 | Meds, ACIU/ER protocols | Waiting for MMWGH protocols (doses and frequencies come only from them) |
 | By post, Discharge and social needs | Planned |
 
@@ -48,6 +48,7 @@ data/changelog.js       What's new entries (window.APP_CHANGELOG)
 data/hospital.js        Hospital, program, posts and year levels (window.HOSPITAL), shared across apps
 data/strings.js         Shell UI strings in English and Tagalog (window.STRINGS)
 data/legal.js           Legal tab: MHact link map and ward situations (no law text)
+data/scales.js          Scales tab: items, bands, sources, flags (window.SCALES)
 icons/                  icon-192.png, icon-512.png, icon-maskable-512.png (required),
                         favicon-32.png, favicon-64.png, apple-touch-icon.png (recommended), icon.svg
 manifest.webmanifest    Install metadata
