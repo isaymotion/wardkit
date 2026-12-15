@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 (after v0.2.1 + OpenEvidence gap check)
+# Handoff: Ward Kit — updated 2026-12-15 (main at v0.3.0 colour themes; OpenEvidence gap check done)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -23,6 +23,7 @@ index.html  css/app.css  js/app.js  sw.js  manifest.webmanifest  icons/  README.
 data/app-meta.js  changelog.js  hospital.js (posts MW FW GND ACIU1 ACIU2 ER OPU)  strings.js
 data/legal.js   window.MHACT, LEGAL_SITUATIONS, MHACT_TABS
 data/scales.js  window.SCALES, SCALE_LINKS
+js/skins.js     shared colour themes (12) for the Aa panel — added by another chat in v0.3.0; shared design, don't fork it
 ```
 - `js/app.js` section "WARD KIT SCREENS": Legal (`VIEWS.legal`, `legalSituationView`, `legalCardView`, `loadPocket`, `fillPocketSlots`), Scales (`VIEWS.scales`, `scaleFormView`, `AFTER.scales`, `evaluate`, `resultText`, `trendSVG`, `scalesSavedView`), `COMING` placeholders (meds, protocols, posts, discharge). Register a screen: VIEWS + NAV entry + TITLES + SEARCH_INDEX; data file added to `index.html` scripts and `sw.js` CORE.
 - Routes: `#/legal`, `#/legal/<situationId>`, `#/legal/card/<pocketId>`, `#/scales`, `#/scales/<id>`, `#/scales/saved`.
@@ -57,8 +58,9 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Item | Status |
 |---|---|
 | Shell, icon, sw, backup | Done (v0.1.0) |
-| GitHub Pages | **On** (checked 2026-12-15: live site serves v0.2.1; MHact `/MHact/pocket.js` reachable with all 10 card ids) |
-| Baseline 2026-12-15 | Restored clone + dev-tools worktree + preview; test_legal, test_scales, check_design `--browser`, check_sw all pass |
+| GitHub Pages | **On** (checked 2026-12-15 midday: live served v0.2.1; v0.3.0 pushed after; MHact `/MHact/pocket.js` reachable with all 10 card ids) |
+| Colour themes | Done v0.3.0 (main e7c7ffb, from another chat): `js/skins.js`, 12 themes in Aa panel, saved in backups |
+| Baseline 2026-12-15 | On main e7c7ffb: test_legal, test_scales, check_design `--browser`, check_sw all pass |
 | Legal tab | Done: 12 situations → MHact, filter by post, 10 inline pocket cards (Law/Practice tags), card view, search |
 | Scales tab | Done v0.2.1 (main 7986ce7): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS; flags, copy line, code-label save, trend SVG + table, saved page. YMRS + MoCA link only. All `verified:false` |
 | Source check of scales | Done; corrections applied in 0.2.1 |
@@ -69,8 +71,8 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
 2. ~~OpenEvidence gap check~~ done. If she brings back answers to the follow-up questions, add them to `claude/openevidence-gap-check.md` and re-check §11 conflicts. Comparison only; never into Ward Kit without MMWGH protocol.
-3. Scale sign-off with her: bands per scale (CIWA-Ar from MMWGH protocol; OpenEvidence shows two banding systems, ASAM <10/10–18/≥19 vs <8/8–15/>15), then set `verified:true` per approved scale → v0.2.2.
-4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (v0.3.0), then Meds (v0.4.0). Next version after sign-off fixes: 0.2.2.
+3. Scale sign-off with her: bands per scale (CIWA-Ar from MMWGH protocol; OpenEvidence shows two banding systems, ASAM <10/10–18/≥19 vs <8/8–15/>15), then set `verified:true` per approved scale → **v0.3.1**.
+4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
 5. Then By post and Discharge (links to MHact screen, lib, mhaPathways).
 
 ## 8. Pitfalls learned
@@ -84,6 +86,7 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 - Shallow clone is single-branch: get dev-tools with `git fetch --depth 1 origin dev-tools:refs/remotes/origin/dev-tools` before `worktree add` (plain fetch leaves only FETCH_HEAD).
 - The isaymotion-app-design scripts are only on disk after loading the skill (path under `/root/.claude/skills/synced/…/isaymotion-app-design/scripts`).
 - WebFetch can read the live github.io site (shell cannot) — use it to confirm the deployed version.
+- Other chats push to main (v0.3.0 colour themes landed mid-session). Always `git fetch --depth 5 origin main` and check the version before bumping; never reuse a version number.
 
 ## 9. Files to re-attach
 - MMWGH ACIU/ER, restraint/seclusion and medication-monitoring protocols (for Protocols and Meds).
