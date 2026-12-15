@@ -59,7 +59,7 @@ Ward Kit passing (v0.4.2): 10 pocket cards, ER 6; PHQ-9 13/27 Moderate, 3 trend 
 | Stahl `isaymotion/stahl` | Done **34.5.0** 2e1497e (Home, Chapters, Review, Library, More; warm-up in duo) |
 | DSM-5-TR `isaymotion/dsmvapp` | Done **60.5.0** 09cb5cb (same tabs; Today's 10 minutes in duo keeps `#home-streak`) |
 | App-design skill | Updated and sent to her twice as a .skill file (she saves it; unknown if saved). Copy on dev-tools `tools/` |
-| Shea `isaymotion/sheatrainer` | Done **11.5.0** 81a2a71 (Home, Chapters #/learn, Practice, Progress, More; flashcard "due" shows the app's own count, e.g. 385 for a new user) |
+| Shea `isaymotion/sheatrainer` | Done **11.5.1** 7d1b730 (Home, Chapters #/learn, Practice, Progress, More). 11.5.1: Today's review shows "x due · y new" (new = never-studied cards, no daily cap; Shea has no new-card limit, unlike Kaplan's 20) |
 | MSE `isaymotion/MSEtrainer` | Done **6.4.0** 720f7f3 (Home, Practice, Glossary, Progress, More; Mental status tile → #/domain/tp) |
 | Usap Tayo `isaymotion/Tagalog` | Done **3.22.0** b112d92 (☰ added ≤999px; tabs unchanged) |
 | MHact `isaymotion/MHact` | Done, sw `mh-trainer-v33` e8a03de (tabs ≤720px only; WHATS_NEW array + #whatsnew key added; attribution now December 2026; pocket.js byte-identical; Ward Kit tests unchanged: 10/6, 3, PESO 4) |
@@ -72,7 +72,7 @@ Ward Kit passing (v0.4.2): 10 pocket cards, ER 6; PHQ-9 13/27 Moderate, 3 trend 
 1. **Decisions (15 Dec, approved "yes to almost all")**: Usap Tayo gets ☰ on phones; short names MSE, Shea, Usap Tayo, "MH Act" (she OK'd); MHact tabs Home · Learn (#law) · Practice (#quiz) · Tools (#pocket) · More and attribution updated to December 2026; Shea tabs Home · Chapters · Practice · Progress · More. **PsychInterview: she wants the ? (How to use) and folder (Open Word file) icons KEPT in the top bar** → bar is ☰ · back · fwd · icon only · ? · folder · Search · Aa; tabs Home · Records · More (board updated).
 2. ~~Roll out~~ Done (four Sonnet helpers + one Opus helper on `tools/refresh/BRIEF.md`; Claude reviewed screenshots and pushed). Nav rollout thread is closed unless she reports issues.
 3. Optional: WebFetch each live `sw.js` to confirm deployed versions (wardkit-0.4.2, Kaplan 90.7.0, Stahl 34.5.0, DSM 60.5.0, sheatrainer-11.5.0, mse-trainer-6.4.0, usaptayo-3.22.0, mh-trainer-v33, case-mse-v49).
-3a. Possible follow-ups (not asked): app-design skill's components.md §0 "shipped" list could add the five apps; Shea's "Today's review" shows the app's own due count (385 for a brand-new user, since new cards count as due) — ask her if she'd rather it show "0 due · 20 new" like Kaplan.
+3a. Possible follow-ups (not asked): app-design skill's components.md §0 "shipped" list could add the five apps; Shea has no daily new-card limit (Kaplan uses 20) — offered, not requested.
 4. January 2027: MMWGH protocols → Ward Kit Protocols v0.5.0, Meds v0.6.0, By post, Discharge clinical items.
 
 ## 3b. Facts for the five (from the 15 Dec clones)
