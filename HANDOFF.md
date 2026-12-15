@@ -1,4 +1,4 @@
-# Handoff: Ward Kit — updated 2026-12-15 afternoon (main at v0.3.0, live 0.3.0; baseline re-confirmed; all 15 OpenEvidence follow-ups answered and logged)
+# Handoff: Ward Kit — updated 2026-12-15 13:45 (main at v0.3.0, live 0.3.0; baseline clean; all 15 OpenEvidence follow-ups logged; CIWA-Ar sign-off deferred to mid-January)
 
 ## 1. Project and audience
 - **Ward Kit**: bedside companion web app for psychiatry residents (first, second, third years; never "PGY") at Mariveles Mental Wellness and General Hospital (MMWGH), Bataan. Built by Dr. Ma. Isabella P. Navarro (Isay).
@@ -71,7 +71,7 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
 2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); all three batches logged (§15, §16b, §17). Still open: catatonia lorazepam ceiling (24 vs 30; one more OpenEvidence question offered); MMWGH choices on clozapine in fever and lithium repeat-level timing; Philippine sources need a direct local check. Add the CIWA-Ar "not reliable in delirium" note to the v0.3.1 sign-off list. Comparison only; never into Ward Kit without MMWGH protocol.
-3. **Blocked on her:** scale sign-off — bands per scale (CIWA-Ar: ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), then set `verified:true` per approved scale → **v0.3.1**. Asked her on 2026-12-15.
+3. **Deferred to mid-January 2027 (her choice, 15 Dec):** scale sign-off — CIWA-Ar bands (ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), the CIWA-Ar "not reliable in delirium or with coexisting medical illness" note, and the other scales; then set `verified:true` per approved scale → **v0.3.1**. A reminder is scheduled for 15 Jan 2027, 09:07 Manila (trigger `trig_01VGbqybMS5U1kjfpeDdqEtt`, delivered to the 15 Dec chat). **Don't ask her before then** unless she raises it.
 4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
 5. Then By post and Discharge (links to MHact screen, lib, mhaPathways). Content needs her confirmation first (recipe step 1); not started.
 
