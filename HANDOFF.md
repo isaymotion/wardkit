@@ -66,11 +66,11 @@ Passing: tests print 10 pocket cards, ER 6, PHQ-9 total 13/27 Moderate, 3 trend 
 | Source check of scales | Done; corrections applied in 0.2.1 |
 | Meds, ACIU/ER protocols | Placeholders; waiting for MMWGH protocol documents |
 | By post, Discharge | Placeholders |
-| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc); waiting for her to paste the answers back |
+| OpenEvidence comparison | **Gap check done 2026-12-15** → project doc `claude/openevidence-gap-check.md` (coverage table, per-topic gaps, 5 conflicts between the two texts, citation fixes, 15 follow-up questions). Source texts pasted as two .txt files (not saved in repo). The OpenEvidence share email only holds a sign-in link; no OpenEvidence connector exists. **Follow-up prompt given to her 2026-12-15** (in 3 batches, §14 of the gap-check doc). **Batch 1 (Q1–7) back and logged** (§15; settles the promethazine, midazolam and IM lorazepam conflicts, all as "no guideline figure"). Batches 2 (Q8–12) and 3 (Q13–15) pending |
 
 ## 7. Next steps
 1. ~~Pages~~ done. Optional: she can confirm on her phone that `#/legal` shows the inline pocket cards (sandbox can't run the live JS).
-2. ~~OpenEvidence gap check~~ done; prompt for the gaps given (gap-check doc §14). **Blocked on her:** when she pastes the answers, add them to `claude/openevidence-gap-check.md` and re-check §11 conflicts. Comparison only; never into Ward Kit without MMWGH protocol.
+2. ~~OpenEvidence gap check~~ done; prompt given (gap-check doc §14); batch 1 logged (§15). **Blocked on her:** batches 2 and 3. When they come, add them as §16/§17 and settle the last §11 rows (valproate start, catatonia ceiling). Comparison only; never into Ward Kit without MMWGH protocol.
 3. **Blocked on her:** scale sign-off — bands per scale (CIWA-Ar: ASAM <10/10–18/≥19, the <8/8–15/>15 set, or MMWGH's own), then set `verified:true` per approved scale → **v0.3.1**. Asked her on 2026-12-15.
 4. When MMWGH ACIU/ER, restraint and med-monitoring protocols arrive: build Protocols (**v0.4.0**), then Meds (**v0.5.0**). 0.3.0 is taken (colour themes). Before each release, `git fetch` main: other chats push to it.
 5. Then By post and Discharge (links to MHact screen, lib, mhaPathways). Content needs her confirmation first (recipe step 1); not started.
