@@ -1,0 +1,60 @@
+/* How to Use: this app's own guide topics and tour steps. Shared topics (menu, Aa, backup, offline, install, updates) come from js/tour.js.
+   Format and writing rules: app-howto-tour skill. Test after any change: python scripts/check_howto.py <app>.
+   Patient safety: tours here only point. No step may rate an item, type a label, tick a checklist or press Save, Copy or Clear. */
+window.HOWTO = {
+  prefix: 'wardkit:v1:',
+  quick: ['around', 'scales', 'legal', 'discharge', 'display', 'backup'],
+  topics: [
+    {
+      id: 'scales', title: 'Score a rating scale', summary: 'Rate, copy the result and follow the trend',
+      body: [
+        { steps: ['Tap **Scales** and choose one.', 'Tap an answer for each item. The total adds up as you go.', 'Tap **Copy result** and paste it into your note.', 'To follow the patient over time, type a **code label** and tap **Save result**.'] },
+        'If you are interrupted, your answers stay as a draft on this device and Home shows **Resume**.',
+        { note: 'Code labels only, such as MW-B12. Never type a name, initials or hospital number.' },
+        'A red box marked “Pending Dr. Navarro’s review” means the wording and severity bands of that scale are not signed off yet. Check them against the original form.'
+      ],
+      tour: [
+        { quick: true, at: '#/scales', target: 'main a[href="#/scales/gad7"]', title: 'Pick a scale', text: 'Tap a scale to score it at the bedside.' },
+        { quick: true, at: '#/scales/gad7', target: '#item-1', title: 'Tap an answer', text: 'Rate each item. The total adds up at the bottom of the screen while you work.' },
+        { at: '#/scales/gad7', target: '#sc-result', title: 'Copy the result', text: 'When you finish, Copy result gives you a line to paste into your note.' },
+        { quick: true, at: '#/scales/gad7', target: '#sc-label', title: 'Codes, never names', text: 'To see a patient’s trend, save under a code label such as **MW-B12**. No names, initials or hospital numbers.' }
+      ]
+    },
+    {
+      id: 'legal', title: 'Find the Mental Health Act steps', summary: 'What to do for common ward situations',
+      body: [
+        'Tap **Legal** and choose what is happening, for example a patient refusing admission or a family asking for information.',
+        'Tap your post (MW, FW, ER and so on) to see only the situations common there.',
+        'The full law text is in the MHact app. Links to it open in a new tab.',
+        { note: 'This is a guide, not legal advice, and it does not replace hospital protocols or your consultant’s judgement.' }
+      ],
+      tour: [
+        { quick: true, at: '#/legal', target: 'main a[href="#/legal/restraint"]', title: 'Start from the situation', text: 'Choose what is happening on the ward, and see the Mental Health Act steps for it.' },
+        { at: '#/legal', target: 'main .filters', title: 'Show only your post', text: 'Tap your post to see the situations common there.' }
+      ]
+    },
+    {
+      id: 'discharge', title: 'Prepare a discharge', summary: 'Checklist for rights and social needs',
+      body: [
+        { steps: ['Tap **Discharge** and go through the items before the discharge date.', 'Mark each one, and follow the referral where one is suggested.', 'Tap **Copy summary** for your note.', 'Save it under a code label if you will finish it later.'] },
+        { note: 'Hospital discharge protocol items are not in this checklist yet. Follow the MMWGH protocol for those.' }
+      ],
+      tour: [
+        { quick: true, at: '#/discharge', target: 'main .dc__item', title: 'Work through the checklist', text: 'Mark each item as you check it. Suggested referrals are written on the item.' },
+        { at: '#/discharge', target: '#dc-result', title: 'See what is still open', text: 'This shows what is left. Copy summary gives you text for your note.' }
+      ]
+    },
+    {
+      id: 'saved', title: 'Saved results', summary: 'Find them, and delete them after discharge',
+      body: [
+        'Open **Scales** and scroll to **Saved results**. Saved checklists are at the bottom of the Discharge page.',
+        'Everything stays on this device. Nothing is sent to a server.',
+        { note: 'Delete a label when the patient goes home. A backup file also holds saved results, so keep it as carefully as a chart.' }
+      ]
+    },
+    {
+      id: 'soon', title: 'What is not ready yet', summary: 'Meds, ACIU/ER protocols, By post',
+      body: ['**Meds**, **ACIU/ER protocols** and **By post** are in the menu but still being built. They will open once the hospital’s protocols have been added.']
+    }
+  ]
+};
