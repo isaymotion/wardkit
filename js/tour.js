@@ -188,9 +188,9 @@
     '.hw-cap h2{margin:0 0 4px;font-size:1.12rem;line-height:1.25;font-family:inherit;font-weight:700;color:inherit}.hw-cap p{margin:0 0 8px;color:inherit}' +
     '.hw-cap .hw-act{display:block;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--tint,#eef);font-weight:700}' +
     '.hw-row{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}.hw-row .hw-btn{min-width:88px}.hw-row .hw-back{margin-right:auto}' +
-    '.hw-offer{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--rule,#ddd);border-radius:16px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.25);line-height:1.45}' +
+    '.hw-offer{position:fixed;z-index:60;left:12px;right:12px;bottom:12px;max-width:420px;margin:0 auto;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--rule,#ddd);border-radius:16px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.25);line-height:1.45}' +
     '.hw-offer h2{margin:0 0 2px;font-size:1.1rem;font-family:inherit}.hw-offer p{margin:0 0 6px}.hw-offer .hw-small{font-size:.88rem;color:var(--ink-2,#444)}' +
-    '@media(min-width:1000px){.hw-offer{left:auto;right:24px;bottom:24px;width:380px}}' +
+    '@media(min-width:1000px){.hw-offer{left:auto;right:24px;width:380px}}' +
     '@media print{.hw-layer,.hw-offer,.hw-start,[data-howto-start]{display:none!important}}';
   function addCSS() { if (document.getElementById('hw-style')) return; var s = document.createElement('style'); s.id = 'hw-style'; s.textContent = CSS; document.head.appendChild(s); }
   addCSS();
@@ -393,6 +393,13 @@
 
   /* ---------- "New here?" card: first visit only, on Home, never in the way of the page ---------- */
   var offerEl = null;
+  /* sit just above the tab bar wherever the app shows one: apps switch it off at different widths */
+  function liftOffer() {
+    if (!offerEl) return;
+    var tb = document.querySelector('.tabbar'), h = tb && getComputedStyle(tb).display !== 'none' && getComputedStyle(tb).position === 'fixed' ? tb.offsetHeight : 0;
+    offerEl.style.bottom = h ? (h + 12) + 'px' : 'calc(20px + env(safe-area-inset-bottom,0px))';
+  }
+  window.addEventListener('resize', liftOffer);
   function dropOffer() { if (offerEl) { offerEl.remove(); offerEl = null; } }
   function offer() {
     if (embedded() || run || state.offer !== 'new' || (location.hash && location.hash !== '#/' && location.hash !== '#')) return dropOffer();
@@ -400,7 +407,7 @@
     offerEl = document.createElement('section'); offerEl.className = 'hw-offer'; offerEl.lang = 'en'; offerEl.setAttribute('aria-labelledby', 'hw-offer-t');
     offerEl.innerHTML = '<h2 id="hw-offer-t">' + esc(t('offerTitle')) + '</h2><p>' + esc(t('offerText', { app: APP })) + '</p><p class="hw-small">' + esc(t('offerLater')) + '</p>' +
       '<div class="hw-row"><button type="button" class="hw-btn" data-howto-no>' + esc(t('offerNo')) + '</button><button type="button" class="hw-btn hw-btn--main" data-howto-start="">' + esc(t('offerGo')) + '</button></div>';
-    B.appendChild(offerEl);
+    B.appendChild(offerEl); liftOffer();
   }
   document.addEventListener('click', function (e) {
     var s = e.target.closest && e.target.closest('[data-howto-start]');
