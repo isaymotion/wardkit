@@ -25,7 +25,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 
 - **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - Home screen with a hero, tiles for every screen, and a What's new strip.
-- Menu: docked sidebar on desktop (with a hide/show button), slide-in drawer on phones, plus a bottom tab bar on phones and tablets (ACIU, Meds, Referrals).
+- Menu: docked sidebar on desktop (with a hide/show button), slide-in drawer on phones, plus a bottom tab bar on phones and tablets (Home, ACIU, Meds, Referrals, More).
 - Search from the top bar (press `/`), with suggestions and a full results page at `#/search/<query>`.
 - Back and forward buttons in the top bar, `Alt+Left` / `Alt+Right`, and scroll position restored when you go back.
 - Light, dark or match-device theme, a text-size control (Aa), and an English / Tagalog language setting. All are remembered on the device and can be changed in **About > Settings**.

@@ -48,7 +48,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 .icon-btn{width:40px;height:40px;border-radius:50%;flex-shrink:0;padding:0;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--night-ink);cursor:pointer;display:grid;place-items:center}
 .icon-btn svg{width:20px;height:20px}
 .icon-btn:hover{background:rgba(255,255,255,.1)}
-.menu-btn{display:none;position:relative} .menu-btn .badge{position:absolute;top:-2px;right:-4px}                       /* visible only <=1099px */
+.menu-btn{display:none}                       /* visible only <=1099px */
 .text-size-btn span{font:800 1rem/1 var(--sans);letter-spacing:-.02em}
 .text-size-btn small{font-size:.7em;font-weight:inherit}
 .histnav{display:flex;gap:4px;flex-shrink:0}
@@ -114,13 +114,14 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   .nav-backdrop[hidden]{display:none}
 }
 
-/* ---------- 5. Mobile bottom tab bar (3 items) ---------- */
+/* ---------- 5. Mobile bottom tab bar (5 items) ---------- */
 .tabbar{display:none}
 @media (max-width:1099px){
- .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px -14px rgba(10,30,20,.35);transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px -14px rgba(10,30,20,.35);transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}
  body.tabbar-hidden .tabbar{transform:translateY(105%);box-shadow:none}
  .tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;background:none;color:var(--ink-3);text-decoration:none;font:600 .7rem/1 var(--sans);cursor:pointer}
  .tabbar svg{width:23px;height:23px}
+ .tabbar .badge{position:absolute;top:-3px;right:4px}
  .tabbar .is-active,.tabbar [aria-expanded="true"]{color:var(--accent)}
  .tabbar .is-active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
  .site-foot{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}

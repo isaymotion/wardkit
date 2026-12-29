@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.10.2',
+    date: '2026-12-29',
+    title: 'Home and More are back in the bottom menu',
+    items: [
+      { type: 'update', text: 'Bottom menu: it now has Home, ACIU, Meds, Referrals and More. Tap More for Scales, Legal, Discharge and everything else.' }
+    ]
+  },
+  {
     version: '0.10.1',
     date: '2026-12-29',
     title: 'ACIU, Meds and Referrals in the bottom menu',

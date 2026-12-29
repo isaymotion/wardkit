@@ -47,7 +47,7 @@
 <header class="topbar">
   <div class="topbar__inner">
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" data-i18n-attr="aria-label:menu.open" aria-controls="sidenav" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="badge" data-badge="news" hidden></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
     <button class="icon-btn collapse-btn" id="collapse-btn" type="button" aria-label="Hide the sidebar" aria-controls="sidenav">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 5v14" stroke="currentColor" stroke-width="2"/></svg>
@@ -120,11 +120,13 @@
   </div>
 </div>
 
-<!-- Mobile bottom tab bar (shown <=1099px): ACIU, Meds, Referrals. Home is the logo; everything else is in the top bar menu -->
+<!-- Mobile bottom tab bar (shown <=1099px): Home, ACIU, Meds, Referrals, More (opens the menu sheet) -->
 <nav class="tabbar" aria-label="Quick navigation" data-i18n-attr="aria-label:nav.quick">
+  <a href="#/" data-tab="home"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><span data-i18n="nav.home">Home</span></a>
   <a href="#/protocols" data-tab="protocols"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></svg></span><span>ACIU</span></a>
   <a href="#/meds" data-tab="meds"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="M9.4 8.3l5.2 7.4"/></svg></span><span>Meds</span></a>
   <a href="#/refer" data-tab="refer"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span><span>Referrals</span></a>
+  <button type="button" id="tab-menu" data-tab="menu" aria-controls="sidenav" aria-expanded="false"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span class="badge" data-badge="news" hidden></span></span><span data-i18n="menu.more">More</span></button>
 </nav>
 
 <script src="data/app-meta.js"></script>

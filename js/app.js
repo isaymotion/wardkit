@@ -81,6 +81,7 @@
   var sidenav = document.getElementById('sidenav');
   var backdrop = document.getElementById('nav-backdrop');
   var menuBtn = document.getElementById('menu-btn');
+  var tabMenu = document.getElementById('tab-menu');
   var qInput = document.getElementById('q');
   var suggestBox = document.getElementById('suggest');
 
@@ -295,7 +296,7 @@
 
   /* ===== Menu: docked sidebar on desktop, drawer on phones/tablets ===== */
   function isDrawerMode() { return window.matchMedia('(max-width: 1099px)').matches; }
-  function setMenuExpanded(v) { if (menuBtn) menuBtn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+  function setMenuExpanded(v) { [menuBtn, tabMenu].forEach(function (b) { if (b) b.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
   function openDrawer() {
     if (!isDrawerMode()) return;
     document.body.classList.add('drawer-open');
@@ -311,6 +312,7 @@
     setMenuExpanded(false);
   }
   if (menuBtn) menuBtn.addEventListener('click', function () { openDrawer(); });
+  if (tabMenu) tabMenu.addEventListener('click', function () { if (document.body.classList.contains('drawer-open')) closeDrawer(); else openDrawer(); });
   document.getElementById('nav-close').addEventListener('click', function () { closeDrawer(); if (menuBtn) menuBtn.focus(); });
   backdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) { closeDrawer(); if (menuBtn) menuBtn.focus(); } });
