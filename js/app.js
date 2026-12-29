@@ -1296,7 +1296,7 @@
   main.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-copy-order]') : null; if (!b) return;
     var id = b.getAttribute('data-copy-order'), o = null, st = b.closest('.gd__order').querySelector('[data-copy-status]');
-    GD.pages.forEach(function (p) { p.blocks.forEach(function (x) { if (x.order && x.order.id === id) o = x.order; }); });
+    GD.pages.concat(MEDS.list).forEach(function (p) { (p.blocks || []).forEach(function (x) { if (x.order && x.order.id === id) o = x.order; }); });
     if (!o) return;
     function bad() { st.textContent = 'Could not copy. Select the text above instead.'; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.lines.join('\n')).then(function () { st.textContent = 'Copied. Fill in the blanks and remove what does not apply.'; }, bad);
@@ -1330,10 +1330,12 @@
       function row(label, a) { return '<div class="gd__row"><dt>' + label + '</dt><dd>' + (a.length ? (a.length > 1 ? gList(a) : gText(a[0])) : '<span class="muted">Not in the guide</span>') + '</dd></div>'; }
       return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(m.name) + '</h1><p>' + esc(medClsName(m.cls)) + '</p></header>' + gBanner(true) +
         '<dl class="card gd__med">' + row('Dose', m.dose) + row('Available as', m.forms) + row('Notes', m.notes) + row('Adverse effects', m.ae) + '</dl>' +
-        (m.check || []).map(gCheck).join('') + gFoot() + '</div>';
+        (m.check || []).map(gCheck).join('') + (m.blocks || []).map(gBlock).join('') + gFoot() + '</div>';
     }
     var cls = MEDS.classes.filter(function (c) { return !medCls || c[0] === medCls; });
     return '<div class="wrap page gd"><header class="page__head"><h1>Meds</h1><p>Doses, formats available and adverse effects, as listed in the first-year guide.</p></header>' + gBanner() +
+      (MEDS.avoid ? '<h2>Medicines to avoid</h2><ul class="gd__ul">' + MEDS.avoid.map(function (a) { return '<li><strong>' + esc(a[0]) + ':</strong> <a href="#/meds/' + esc(a[2]) + '">' + esc(a[1]) + '</a>.</li>'; }).join('') + '</ul>' : '') +
+      (MEDS.adjust ? '<h2>Adjusting doses</h2>' + gList(MEDS.adjust) : '') +
       '<div class="filters" role="group" aria-label="Filter by class"><button type="button" class="filter" data-med-cls="" aria-pressed="' + (!medCls) + '">All</button>' + MEDS.classes.map(function (c) {
         return '<button type="button" class="filter" data-med-cls="' + esc(c[0]) + '" aria-pressed="' + (medCls === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
       cls.map(function (c) {
@@ -1355,7 +1357,8 @@
     medCls = b.getAttribute('data-med-cls'); route({ keepScroll: true });
   });
   GD.pages.forEach(function (p) { SEARCH_INDEX.push({ title: p.title, text: (p.sum + ' ' + p.blocks.map(gFlat).join(' ')).replace(/\*\*/g, ''), href: '#/protocols/' + p.id, kind: 'Protocol' }); });
-  MEDS.list.forEach(function (m) { SEARCH_INDEX.push({ title: m.name, text: [medClsName(m.cls)].concat(m.dose, m.forms, m.notes, m.ae).join('; '), href: '#/meds/' + m.id, kind: 'Med' }); });
+  if (MEDS.avoid) SEARCH_INDEX.push({ title: 'Medicines to avoid, adjusting doses', text: MEDS.avoid.map(function (a) { return a[0] + ': ' + a[1]; }).concat(MEDS.adjust || []).join(' ').replace(/\*\*/g, ''), href: '#/meds', kind: 'Med' });
+  MEDS.list.forEach(function (m) { SEARCH_INDEX.push({ title: m.name, text: [medClsName(m.cls)].concat(m.dose, m.forms, m.notes, m.ae, (m.blocks || []).map(gFlat).filter(Boolean)).join('; '), href: '#/meds/' + m.id, kind: 'Med' }); });
   if (window.GDocs && GDocs.ready) SEARCH_INDEX.push({ title: 'Google account', text: 'Sign in with Google, sign out, use another account, save to Google Docs, export, Drive', href: '#/about', kind: 'Settings' });
   if (MEDS.equiv.title) SEARCH_INDEX.push({ title: MEDS.equiv.title, text: MEDS.equiv.base + ' ' + MEDS.equiv.groups.map(function (g) { return g[1].map(function (r) { return r[0]; }).join(' '); }).join(' '), href: '#/meds/equivalents', kind: 'Med' });
 

@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.10.3',
+    date: '2026-12-29',
+    title: 'Medicine notes moved to Meds',
+    items: [
+      { type: 'update', text: 'Orders when starting lithium are now in the lithium entry, with a link to lithium toxicity.', href: '#/meds/lithium' },
+      { type: 'update', text: 'Medicines to avoid in liver, kidney or thyroid problems are now at the top of Meds, not in Abnormal lab results.', href: '#/meds' },
+      { type: 'update', text: 'When to adjust doses is now on the Meds page, not in Admission. The clozapine blood count reminder is in the clozapine entry.', href: '#/meds' },
+      { type: 'update', text: 'When to draw a routine lithium level is now in the lithium entry, not in Lithium toxicity.', href: '#/meds/lithium' }
+    ]
+  },
+  {
     version: '0.10.2',
     date: '2026-12-29',
     title: 'Home and More are back in the bottom menu',

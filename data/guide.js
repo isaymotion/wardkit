@@ -148,7 +148,6 @@ window.GUIDE = {
         ] },
         { h: 'First steps' },
         { ul: ['Hold lithium and call your senior.', 'Send a lithium level, creatinine and electrolytes. Treat the patient and not only the number.', 'Refer to GMS or the ER. Severe toxicity may need hemodialysis.'] },
-        { p: 'For routine levels, draw the blood about **12 hours after the last dose**.' },
         { links: [['#/meds/lithium', 'Lithium'], ['#/protocols/labs', 'Abnormal lab results']] }
       ] },
     { id: 'admission', group: 'orders', icon: 'door', title: 'Admission', sum: 'Who to call, and the admitting orders',
@@ -167,14 +166,7 @@ window.GUIDE = {
           { ul: ['Why now: what changed, and who brought the patient', 'Risk to self and others, and access to means', 'Last drink or drug use, and any overdose', 'Current medicines, the last dose, and past reactions or allergies', 'Vital signs, physical findings and pregnancy status', 'Admission status and consent, and who the family contact is', 'Your diagnosis, plan and one clear question'] }
         ], src: [] } },
         { p: 'If the patient was admitted recently: CXR is recommended every 6 months, and hepatitis screening generally yearly.' },
-        { h: 'Adjusting medicines' },
-        { ul: [
-          'For new admissions, dose changes usually start on the **3rd day**, then every other day if warranted. Antidepressants are the exception, because they take longer to work.',
-          'After every clozapine adjustment, repeat the CBC one week later to monitor for agranulocytosis.',
-          'In adolescents and the elderly, start low and go slow.'
-        ] },
-        { check: 'The US clozapine label asks for blood counts every week for the first 6 months, every 2 weeks to 12 months, then every 4 weeks, not only after a dose change. Confirm what MMWGH follows.' },
-        { links: [['#/legal/consent', 'Informed consent'], ['#/legal/rights', 'Rights within 24 hours'], ['#/protocols/endorsement', 'Endorse the admission']] }
+        { links: [['#/legal/consent', 'Informed consent'], ['#/legal/rights', 'Rights within 24 hours'], ['#/protocols/endorsement', 'Endorse the admission'], ['#/meds', 'Adjusting doses']] }
       ] },
     { id: 'discharge', group: 'orders', icon: 'door', title: 'Discharge orders', sum: 'Papers to finish, orders and follow-up',
       blocks: [
@@ -230,7 +222,7 @@ window.GUIDE = {
         ] },
         { refer: { title: 'Fill in the script', text: 'Writes the script from a short form. Full names are allowed there, and the draft is removed after 24 hours.', to: [['endorse', 'New admission'], ['reassess', 'Reassessment']] } }
       ] },
-    { id: 'labs', group: 'daily', icon: 'gauge', title: 'Abnormal lab results', sum: 'What to repeat, what to refer, and medicines to avoid',
+    { id: 'labs', group: 'daily', icon: 'gauge', title: 'Abnormal lab results', sum: 'What to repeat and what to refer',
       blocks: [
         { note: 'When referring to GMS-FM/IM, always write the abnormal result you want addressed in the side notes. Example: “Refer to GMS-IM/FM for further evaluation and management of eosinophilia.”' },
         { ul: [
@@ -244,10 +236,7 @@ window.GUIDE = {
         { refer: { title: 'Write the referral', text: 'Tap the abnormal result. The unit and reason are filled in for you.', to: [['gms/eosinophilia', 'Eosinophils'], ['gms/anemia', 'Anemia'], ['gms/transaminitis', 'Raised liver enzymes'], ['vhc/hepatitis', 'Reactive hepatitis panel'], ['hact/syphilis', 'Reactive syphilis, or HIV'], ['hftu/cxr', 'Suspicious chest X-ray'], ['update', 'Tell the consultant']] } },
         { tool: 'mentzer' },
         { p: 'As much as possible, repeat abnormal results before discharge.' },
-        { h: 'Medicines to avoid' },
-        { ul: ['**Liver problem:** refrain from giving valproic acid.', '**Kidney or thyroid problem:** refrain from giving lithium.'] },
-        { order: { id: 'lithium', title: 'Orders when starting lithium', lines: ['Ensure adequate hydration', 'WOF signs and symptoms of lithium toxicity', 'For lithium assay on Day 5'] } },
-        { links: [['#/protocols/referrals', 'Who to refer to'], ['#/meds/lithium', 'Lithium']] }
+        { links: [['#/protocols/referrals', 'Who to refer to'], ['#/meds', 'Medicines to avoid']] }
       ] },
     { id: 'referrals', group: 'daily', icon: 'users', title: 'Who to refer to', sum: 'MSW, HACT, VHC, HFTU, dental and IPCC',
       blocks: [
@@ -275,19 +264,23 @@ window.GUIDE = {
   ],
   meds: {
     classes: [['ap', 'Antipsychotics'], ['ms', 'Mood stabilizers'], ['ad', 'Antidepressants'], ['lai', 'Long-acting injections'], ['bz', 'Benzodiazepines'], ['misc', 'Others']],
-    /* id, cls, name, dose[], forms[], notes[], ae[], check[] : empty lists mean the guide left it blank */
+    /* problem, what the guide says, medicine id */
+    avoid: [['Liver problem', 'refrain from giving valproic acid', 'valproate'], ['Kidney or thyroid problem', 'refrain from giving lithium', 'lithium']],
+    adjust: ['For new admissions, dose changes usually start on the **3rd day**, then every other day if warranted. Antidepressants are the exception, because they take longer to work.', 'In adolescents and the elderly, start low and go slow.'],
+    /* id, cls, name, dose[], forms[], notes[], ae[], check[], blocks[] : empty lists mean the guide left it blank; blocks (such as orders) show under the entry */
     list: [
       { id: 'aripiprazole', cls: 'ap', name: 'Aripiprazole', dose: ['10 to 30 mg/day'], forms: ['10 mg tab', '10 mg ODT'], notes: ['Partial D2 agonist', 'Off-label for ADHD'], ae: ['Akathisia'] },
       { id: 'amisulpride', cls: 'ap', name: 'Amisulpride', dose: ['Adjunct for negative symptoms: try ¼'], forms: ['200 mg tab', '400 mg tab'], notes: ['D2, serotonin'], ae: ['Hyperprolactinemia', 'Galactorrhea'], check: ['“¼” does not say of which tablet, and there is no main dose range.'] },
       { id: 'chlorpromazine', cls: 'ap', name: 'Chlorpromazine', dose: ['Max 800 mg/day'], forms: ['100 mg tab', '200 mg tab'], notes: [], ae: ['Sedation', 'EPS'] },
-      { id: 'clozapine', cls: 'ap', name: 'Clozapine', dose: ['Max 400 mg/day', '450 mg “if you’re pushing it”'], forms: ['25 mg tab', '100 mg tab'], notes: ['Treatment-resistant schizophrenia', 'Repeat CBC one week after every dose adjustment'], ae: ['Agranulocytosis', 'Metabolic effects', 'Sedation', 'Lowers seizure threshold'], check: ['The maximum here is a local ceiling; the US label allows up to 900 mg/day. The label also asks for weekly blood counts for the first 6 months.'] },
+      { id: 'clozapine', cls: 'ap', name: 'Clozapine', dose: ['Max 400 mg/day', '450 mg “if you’re pushing it”'], forms: ['25 mg tab', '100 mg tab'], notes: ['Treatment-resistant schizophrenia', 'Repeat CBC one week after every dose adjustment, to monitor for agranulocytosis'], ae: ['Agranulocytosis', 'Metabolic effects', 'Sedation', 'Lowers seizure threshold'], check: ['The maximum here is a local ceiling; the US label allows up to 900 mg/day. The label also asks for blood counts every week for the first 6 months, every 2 weeks to 12 months, then every 4 weeks, not only after a dose change. Confirm what MMWGH follows.'] },
       { id: 'haloperidol', cls: 'ap', name: 'Haloperidol', dose: [], forms: ['5 mg tab', '5 mg/mL injection'], notes: ['First generation, D2'], ae: ['EPS'], check: ['No regular dose range is written in the guide.'] },
       { id: 'olanzapine', cls: 'ap', name: 'Olanzapine', dose: ['10 to 20 mg/day'], forms: ['10 mg tab', '10 mg ODT'], notes: [], ae: ['Metabolic side effects', 'Hepatotoxic'] },
       { id: 'quetiapine', cls: 'ap', name: 'Quetiapine', dose: ['Sleep: 25 mg tab, ½ to 1 tab HS PRN', 'Bipolar depression: 300 mg', 'Bipolar mania: 400 mg/day', 'Florid psychosis: 600 to 800 mg'], forms: ['25 mg tab', '100 mg tab', '200 mg tab', '300 mg tab'], notes: ['Preferred for pregnant patients with bipolar disorder'], ae: ['Sedation (initially)', 'Metabolic side effects', 'QT prolongation'], check: ['The guide writes “300 mg/tab” and “600-800 mg/tab” as doses. The largest tablet listed is 300 mg, so these look like daily doses. Confirm.'] },
       { id: 'risperidone', cls: 'ap', name: 'Risperidone', dose: ['2 to 6 mg/day'], forms: ['2 mg tab', '4 mg tab'], notes: ['Approved for behavioral symptoms in IDD'], ae: ['EPS', 'Nephrotoxic (as written in the guide)'], check: ['“Nephrotoxic” is unusual for risperidone. The usual caution is a lower dose in kidney impairment. Confirm what was meant.', 'The 2 mg ODT used for agitation is not in this list of formats.'] },
       { id: 'carbamazepine', cls: 'ms', name: 'Carbamazepine', dose: [], forms: [], notes: [], ae: [], check: ['Listed in the guide with no details.'] },
       { id: 'lamotrigine', cls: 'ms', name: 'Lamotrigine', dose: [], forms: ['50 mg tab', '100 mg tab'], notes: ['For bipolar depression only'], ae: ['Rashes', 'SJS'], check: ['No dose or titration is written in the guide.'] },
-      { id: 'lithium', cls: 'ms', name: 'Lithium carbonate', dose: ['Adjust to serum level (guide: 0.5 to 1.5)'], forms: ['300 mg tab', '450 mg tab'], notes: ['Avoid in kidney or thyroid impairment', 'On starting, order hydration, WOF toxicity, and lithium assay on Day 5'], ae: ['Toxicity: tremors, polydipsia, polyuria, diarrhea, decreased sensorium, muscle weakness', 'Hypothyroidism', 'Nephrotoxicity: interstitial nephritis', 'Teratogenic: Ebstein anomaly'], check: ['Do not aim for 1.5. The US label treats 1.5 mEq/L and above as toxic, with targets of 0.8 to 1.2 in acute mania and 0.8 to 1.0 in maintenance.'] },
+      { id: 'lithium', cls: 'ms', name: 'Lithium carbonate', dose: ['Adjust to serum level (guide: 0.5 to 1.5)'], forms: ['300 mg tab', '450 mg tab'], notes: ['Avoid in kidney or thyroid impairment'], ae: ['Toxicity: tremors, polydipsia, polyuria, diarrhea, decreased sensorium, muscle weakness', 'Hypothyroidism', 'Nephrotoxicity: interstitial nephritis', 'Teratogenic: Ebstein anomaly'], check: ['Do not aim for 1.5. The US label treats 1.5 mEq/L and above as toxic, with targets of 0.8 to 1.2 in acute mania and 0.8 to 1.0 in maintenance.'],
+        blocks: [{ order: { id: 'lithium', title: 'Orders when starting lithium', lines: ['Ensure adequate hydration', 'WOF signs and symptoms of lithium toxicity', 'For lithium assay on Day 5'] } }, { extra: { title: 'Timing the lithium level', blocks: [{ p: 'For routine levels, draw the blood about **12 hours after the last dose**.' }], src: [['https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d20ed2aa-aa56-4709-9e7a-9243c71465c9', 'US lithium carbonate label']] } }, { links: [['#/protocols/lithiumtox', 'Lithium toxicity']] }] },
       { id: 'valproate', cls: 'ms', name: 'Valproic acid', dose: ['20 to 30 mg/kg/day'], forms: ['250 mg tab', '500 mg tab', '250 mg/5 mL syrup'], notes: ['Only second-line for bipolar depression', 'Avoid in liver problems'], ae: ['Hair loss', 'Tremors', 'SJS', 'Hyponatremia', 'Hepatotoxicity', 'Teratogenic: neural tube defects'] },
       { id: 'escitalopram', cls: 'ad', name: 'Escitalopram', dose: ['10 to 20 mg/day'], forms: ['10 mg tab'], notes: ['Lower risk of drug-drug interaction'], ae: ['QT prolongation', 'Sexual side effects'] },
       { id: 'fluoxetine', cls: 'ad', name: 'Fluoxetine', dose: ['20 to 80 mg/day'], forms: ['20 mg capsule'], notes: ['Activating', 'Write CAPSULE, not tablet'], ae: ['Long half-life, propensity for toxicity with overdose', 'Sexual side effects'] },
