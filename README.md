@@ -12,13 +12,14 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 | Scales | Built (v0.2.1): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS (YMRS and MoCA link only, copyrighted); `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
 | ACIU/ER protocols, Meds | Built (v0.8.0) from a senior resident's First Year Guide; `data/guide.js`. Not an approved MMWGH protocol: `verified: false` until her sign-off, and open points carry a `check` line shown as "To confirm". Additions that are not in her senior's guide use `extra` and are labelled on the page |
 | Discharge and social needs | Built (v0.4.0): MH Act readiness → MHact, social needs with referral pointers, handover; Done/N/A/Open, copy summary, save under a code label (`wardkit:v1:discharge.*`). MMWGH protocol items (follow-up interval, medicine supply, forms) to add |
+| Referrals and endorsement | Built (v0.10.0): messages to the ACIU senior, consultant and other units, endorsement and reassessment scripts, tick-and-edit admitting orders, and a case for PsychInterview. `js/refer.js` draws the screens; all wording, orders and missing-item rules are in `data/referrals.js`, **the same file as in case-psychinterview** (correct it once, copy it to the other repository). Full patient names are allowed here only: drafts use the key `wardkit:refer.drafts`, outside the backup, and are removed 24 hours after the last change |
 | By post | Planned (after Protocols) |
 
 **MH Act content has one source of truth: MHact.** Ward Kit holds no law text. `data/legal.js` only maps ward situations to MHact tabs (`https://isaymotion.github.io/MHact/#<key>`).
 
 **Storage:** every key starts with `wardkit:v1:` (all isaymotion apps share one origin). Never touch MHact's `mhTrainer`, `mhComm`, `mhTrainerTheme`.
 
-**Not a substitute for facility protocols.** No patient names or identifiers; anything entered stays on the device unless exported or saved to the user's own Google Drive.
+**Not a substitute for facility protocols.** No patient names or identifiers, except on the Referrals and endorsement pages. What is entered stays on the device unless the user copies, shares, exports or saves it to their own Google Drive.
 
 ## Features
 
@@ -53,6 +54,8 @@ data/hospital.js        Hospital, program, posts and year levels (window.HOSPITA
 data/strings.js         Shell UI strings in English and Tagalog (window.STRINGS)
 data/legal.js           Legal tab: MHact link map and ward situations (no law text)
 data/scales.js          Scales tab: items, bands, sources, flags (window.SCALES)
+data/referrals.js       Referral wording, units, admitting orders and rules (window.REFERRALS), shared with case-psychinterview. Load before guide.js
+js/refer.js             Referrals and endorsement screens (window.Refer), started by js/app.js
 data/guide.js           ACIU/ER protocols and Meds tabs (window.GUIDE). No links to hospital Google files: the repo is public
 data/discharge.js       Discharge tab: checklist sections and items (window.DISCHARGE; no law text)
 icons/                  icon-192.png, icon-512.png, icon-maskable-512.png (required),

@@ -10,7 +10,14 @@
      A page with extra:true is an addition from top to bottom (its sources are in `src`). No drug doses in additions.
    Blocks: {h} heading, {p} text, {ul:[text | {t, sub:[]}]}, {order:{id, title, lines:[]}} copyable orders,
    {note}, {check}, {links:[[href, label]]} in-app links,
+   {refer:{title, text, to:[[target or target/preset, label]]}} buttons that open js/refer.js,
    {extra:{title, blocks:[], src:[[url, label]]}}, {tool:'reassess'|'followup'|'mentzer'} small calculators (js/app.js). **bold** works in text. */
+/* The admitting orders come from data/referrals.js, so the list is written only once */
+var ADMIT_LINES = (function (O) {
+  var only = { 'Lithium assay on Day 5': ' (if with lithium)', 'Pregnancy test': ' (if female of reproductive age)' };
+  return ['Please admit patient to ' + O.unit.join(' / ') + ' with relatives', 'Secure consent for admission and management', 'Routine ward care', 'Diet: ' + O.diet.join(' / '), 'Monitor VS and I/O q4hrs then record', 'Diagnostics:']
+    .concat(O.dx.map(function (x) { return '- ' + x + (only[x] || ''); }), ['Medications: ____', 'Strict ' + O.prec.slice(0, -1).join(', ').toUpperCase() + ' and ' + O.prec[O.prec.length - 1].toUpperCase() + ' precautions', 'Refer']);
+})(window.REFERRALS.ORDERS);
 window.GUIDE = {
   verified: false,
   source: 'First Year Guide (ACIU/ER/Triage), written by a senior resident. Added December 2026.',
@@ -153,7 +160,8 @@ window.GUIDE = {
           'Keep a safe distance when assessing. You may remove your ID and ballpens.',
           'If in doubt, always ask your seniors.'
         ] },
-        { order: { id: 'admit', title: 'Admitting orders', lines: ['Please admit patient to ACIU 1 / ACIU 2 with relatives', 'Secure consent for admission and management', 'Routine ward care', 'Diet: DAT / Hypoallergenic / DM / Low salt / Low fat', 'Monitor VS and I/O q4hrs then record', 'Diagnostics:', '- CBC w/ PC', '- FBS, lipid profile', '- BUN, BUA, crea', '- SGOT, SGPT', '- Na, K', '- HBsAg, anti-HCV', '- Syphilis screening', '- 12L ECG', '- CXR PA', '- TSH, FT3, FT4', '- UA', '- Lithium assay on Day 5 (if with lithium)', '- Pregnancy test (if female of reproductive age)', 'Medications: ____', 'Strict SUICIDE, HOMICIDE, ESCAPE and ASSAULT precautions', 'Refer'] } },
+        { refer: { title: 'Refer this admission', text: 'Writes the message from a short form, and lists what is still missing.', to: [['senior', 'ACIU senior'], ['consultant', 'Consultant']] } },
+        { order: { id: 'admit', title: 'Admitting orders', fill: '#/refer/orders', lines: ADMIT_LINES } },
         { check: 'The guide says ACIU 1 patients are admitted without relatives “temporarily”, with one watcher expected by June 2026. Confirm the current rule before writing “with relatives”.' },
         { extra: { title: 'Before you call the senior', blocks: [
           { ul: ['Why now: what changed, and who brought the patient', 'Risk to self and others, and access to means', 'Last drink or drug use, and any overdose', 'Current medicines, the last dose, and past reactions or allergies', 'Vital signs, physical findings and pregnancy status', 'Admission status and consent, and who the family contact is', 'Your diagnosis, plan and one clear question'] }
@@ -220,7 +228,7 @@ window.GUIDE = {
           '(Pertinent MSE findings)',
           'Adjustments were made with medications, or current doses were maintained…'
         ] },
-        { note: 'Say the name out loud at endorsement, but never type it into this app.' }
+        { refer: { title: 'Fill in the script', text: 'Writes the script from a short form. Full names are allowed there, and the draft is removed after 24 hours.', to: [['endorse', 'New admission'], ['reassess', 'Reassessment']] } }
       ] },
     { id: 'labs', group: 'daily', icon: 'gauge', title: 'Abnormal lab results', sum: 'What to repeat, what to refer, and medicines to avoid',
       blocks: [
@@ -233,6 +241,7 @@ window.GUIDE = {
           { t: '**Reactive syphilis result, or known HIV**', sub: ['Refer to HACT'] },
           { t: '**Suspicious chest X-ray**', sub: ['Refer to HFTU', 'If in ACIU 2: move to a solo room if available while waiting, or consider transfer to ACIU 1', 'Refer to the consultant for further recommendations'] }
         ] },
+        { refer: { title: 'Write the referral', text: 'Tap the abnormal result. The unit and reason are filled in for you.', to: [['gms/eosinophilia', 'Eosinophils'], ['gms/anemia', 'Anemia'], ['gms/transaminitis', 'Raised liver enzymes'], ['vhc/hepatitis', 'Reactive hepatitis panel'], ['hact/syphilis', 'Reactive syphilis, or HIV'], ['hftu/cxr', 'Suspicious chest X-ray'], ['update', 'Tell the consultant']] } },
         { tool: 'mentzer' },
         { p: 'As much as possible, repeat abnormal results before discharge.' },
         { h: 'Medicines to avoid' },
@@ -250,6 +259,7 @@ window.GUIDE = {
           { t: '**Dental Unit**', sub: ['Dental concerns'] },
           { t: '**IPCC**', sub: ['Ward placement for an infectious diagnosis, such as lice, PTB, cough, colds, pneumonia, conjunctivitis or hepatitis'] }
         ] },
+        { refer: { title: 'Write the referral', to: [['gms', 'GMS (IM/FM)'], ['msw', 'MSW'], ['hact', 'HACT'], ['vhc', 'VHC'], ['hftu', 'HFTU'], ['dental', 'Dental'], ['ipcc', 'IPCC']] } },
         { check: 'The guide writes both HFTU and HFTB for the chest X-ray referral. Confirm the right name.' },
         { extra: { title: 'What to put in a referral', blocks: [
           { ul: ['Who and where: ward, age, sex and working diagnosis', 'The one question you want answered', 'The abnormal finding, with its value and date', 'Vital signs, current medicines and allergies', 'How urgent it is, and how to reach you'] }

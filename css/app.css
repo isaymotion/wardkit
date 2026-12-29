@@ -488,3 +488,24 @@ html.focus-mode .site-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom
 .gd__fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
 .gd .table-wrap tbody th{text-align:left;font-weight:700}
 @media (max-width:560px){.gd .table-wrap table{min-width:0;width:100%;font-size:.9rem}.gd .table-wrap th,.gd .table-wrap td{padding:9px 8px;overflow-wrap:break-word;white-space:normal}}
+
+/* ----- Referrals, endorsement and admitting orders (v0.10.0) ----- */
+.field textarea,.rf__msg{font:inherit;font-size:1rem;line-height:1.45;width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-md);padding:10px 12px;min-height:44px;resize:vertical}
+.field small{color:var(--ink-3);font-size:.84rem}
+.rf__f{min-width:0;margin-bottom:16px}
+.rf__f>span:first-child,.rf__f>label{font-weight:600}
+.rf__f input,.rf__f textarea{width:100%;min-width:0}
+.rf__pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rf__pick .filter,.rf__pick .btn{min-height:44px}
+.rf__pick .filter{border-radius:22px;padding:7px 16px}
+.rf__pick .btn[hidden]{display:none}
+.rf__bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 16px;margin:0 0 18px}
+.rf__now{margin:0;overflow-wrap:anywhere}
+.rf__gaps{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
+.rf__gaps .link-btn{min-height:44px}
+.rf__msg{background:var(--surface);min-height:160px;overflow-wrap:anywhere}
+.rf__out>.rf__pick{margin-bottom:10px}
+.rf__foot{margin-top:18px}
+@media (min-width:900px){
+  .rf__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:start}
+}

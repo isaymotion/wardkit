@@ -4,6 +4,19 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.10.0',
+    date: '2026-12-29',
+    title: 'Referrals, endorsement and admitting orders',
+    items: [
+      { type: 'feature', text: 'Referral messages: fill in a short form and copy a message for the ACIU senior, the consultant, GMS, HACT, VHC, HFTU, MSW, IPCC or Dental. It lists what is still missing before you copy.', href: '#/refer' },
+      { type: 'feature', text: 'Morning endorsement and reassessment scripts, in the order of the first-year guide.', href: '#/refer/endorse' },
+      { type: 'feature', text: 'Admitting orders you can tick and edit, with reminders from the guide. No dose is suggested.', href: '#/refer/orders' },
+      { type: 'feature', text: 'Abnormal lab results: tap a result to open a message with the unit and reason filled in. The Mentzer index goes into the GMS message.', href: '#/protocols/labs' },
+      { type: 'feature', text: 'Continue in PsychInterview: turn a draft into a full case without typing it again.' },
+      { type: 'update', text: 'Full patient names are allowed on the referral pages only. Those drafts are removed after 24 hours and are never in the backup file. Everywhere else, keep using code labels.' }
+    ]
+  },
+  {
     version: '0.9.0',
     date: '2026-12-29',
     title: 'Save to Google Docs',

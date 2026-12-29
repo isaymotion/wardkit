@@ -3,7 +3,7 @@
    Patient safety: tours here only point. No step may rate an item, type a label, tick a checklist or press Save, Copy or Clear. */
 window.HOWTO = {
   prefix: 'wardkit:v1:',
-  quick: ['around', 'protocols', 'scales', 'legal', 'discharge', 'display', 'backup'],
+  quick: ['around', 'protocols', 'refer', 'scales', 'legal', 'discharge', 'display', 'backup'],
   topics: [
     {
       id: 'protocols', title: 'Look up orders and doses', summary: 'ACIU/ER guide, order sets and medicines',
@@ -17,6 +17,21 @@ window.HOWTO = {
         { quick: true, at: '#/protocols', target: 'main a[href="#/protocols/admission"]', title: 'Orders and steps', text: 'Tap what you are doing on duty to see the steps and the orders to write.' },
         { at: '#/protocols/admission', target: '[data-copy-order="admit"]', title: 'Copy an order set', text: 'Copies the orders as text. Fill in the blanks and remove what does not apply.' },
         { at: '#/meds', target: 'main a[href="#/meds/aripiprazole"]', title: 'Check a medicine', text: 'Tap a medicine for its dose, formats and adverse effects.' }
+      ]
+    },
+    {
+      id: 'refer', title: 'Refer or endorse a patient', summary: 'Messages, the morning script and orders',
+      body: [
+        { steps: ['Tap **Referrals** on Home and choose who the message is for.', 'Fill in what you know. The message is written as you type.', 'Check **Still missing**. Tap an item to go to its box.', 'Tap **Copy**, then paste it into Viber. Ward Kit does not send anything.'] },
+        'The same details fill the senior and consultant messages, the endorsement and the admitting orders, so you type them once.',
+        'For a referral from a lab result, open **Abnormal lab results** and tap the result.',
+        'For the full history, tap **Open in PsychInterview**. On an iPhone or iPad, if the apps are on your Home Screen, use **Save a PsychInterview file** and restore it in PsychInterview under Records.',
+        { note: 'Full names are allowed on these pages only. A draft is removed 24 hours after your last change and is never in the backup file. On a shared device, tap **Clear this draft** when you finish.' }
+      ],
+      tour: [
+        { quick: true, at: '#/protocols/admission', target: 'main a[href="#/refer/senior"]', title: 'Write the referral', text: 'Fill in a short form and copy the message for the ACIU senior, then the consultant.' },
+        { at: '#/protocols/admission', target: 'main a[href="#/refer/orders"]', title: 'Tick the orders', text: 'Choose the orders that apply, edit them, then copy the list.' },
+        { at: '#/protocols/labs', target: 'main a[href="#/refer/gms/eosinophilia"]', title: 'Start from a lab result', text: 'Tap the abnormal result to open a message with the unit and reason filled in.' }
       ]
     },
     {
