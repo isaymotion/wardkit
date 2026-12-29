@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.9.0',
+    date: '2026-12-29',
+    title: 'Save to Google Docs',
+    items: [
+      { type: 'feature', text: 'Save to Google Docs: put a scale result, a label’s saved results, the discharge checklist or an ACIU/ER page in your own Google Drive as an editable document. Ward Kit can only see the files it creates.', href: '#/how-to-use/gdocs' },
+      { type: 'feature', text: 'Google account: sign in, change account or sign out from About.', href: '#/about' }
+    ]
+  },
+  {
     version: '0.8.0',
     date: '2026-12-29',
     title: 'ACIU/ER guide and medicines',

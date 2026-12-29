@@ -1,8 +1,8 @@
 /* Offline support: network first, cached copy when offline. Bump VERSION on every publish.
    Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage. */
 const PREFIX = 'wardkit-';
-const VERSION = PREFIX + '0.8.0';
-const CORE = ['./data/howto.js', './js/tour.js', './js/offline.js', './offline-files.json', './', './index.html', './css/app.css', './js/app.js', './js/skins.js', './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/legal.js', './data/scales.js', './data/discharge.js', './data/guide.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+const VERSION = PREFIX + '0.9.0';
+const CORE = ['./data/howto.js', './js/tour.js', './js/offline.js', './offline-files.json', './', './index.html', './css/app.css', './js/gdocs.js', './js/app.js', './js/skins.js', './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/legal.js', './data/scales.js', './data/discharge.js', './data/guide.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', (event) => {
   // add() one by one so a not-yet-uploaded icon cannot make the whole install fail
   event.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -18,6 +18,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).hostname === 'www.googleapis.com') return;   // Google Drive replies are never cached (fonts.googleapis.com still is)
   event.respondWith(
     fetch(req)
       .then((res) => {

@@ -62,8 +62,16 @@ window.HOWTO = {
       id: 'saved', title: 'Saved results', summary: 'Find them, and delete them after discharge',
       body: [
         'Open **Scales** and scroll to **Saved results**. Saved checklists are at the bottom of the Discharge page.',
-        'Everything stays on this device. Nothing is sent to a server.',
+        'Everything stays on this device unless you export a backup or save a copy to Google Docs.',
         { note: 'Delete a label when the patient goes home. A backup file also holds saved results, so keep it as carefully as a chart.' }
+      ]
+    },
+    {
+      id: 'gdocs', title: 'Save to Google Docs', summary: 'Put a result or guide page in your own Google Drive',
+      body: [
+        { steps: ['Tap **Save to Google Docs** on a scale, a saved label, the discharge checklist or an ACIU/ER page.', 'The first time, tap **Continue to Google** and choose your account. You come back to the same page.', 'Tap **Open in Google Docs**. The file is in the **Ward Kit** folder of your Drive.'] },
+        'To sign in, change account or sign out, open **About** and find **Google account**. Google asks you to sign in again after about an hour.',
+        { note: 'Use code labels only, never names. Deleting a label here does not delete its Google Doc. On a shared computer, sign out of Google when you finish.' }
       ]
     },
     {

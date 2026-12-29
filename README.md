@@ -18,7 +18,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 
 **Storage:** every key starts with `wardkit:v1:` (all isaymotion apps share one origin). Never touch MHact's `mhTrainer`, `mhComm`, `mhTrainerTheme`.
 
-**Not a substitute for facility protocols.** No patient names or identifiers; anything entered stays on the device.
+**Not a substitute for facility protocols.** No patient names or identifiers; anything entered stays on the device unless exported or saved to the user's own Google Drive.
 
 ## Features
 
@@ -30,6 +30,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 - Light, dark or match-device theme, a text-size control (Aa), and an English / Tagalog language setting. All are remembered on the device and can be changed in **About > Settings**.
 - An "Other apps" group at the end of the menu linking to the other isaymotion apps (opens in a new tab).
 - What's new page with a "new" badge for entries you have not seen.
+- Save to Google Docs (`js/gdocs.js`): scale results, saved results for a label, the discharge checklist and guide pages, as an editable Doc in a "Ward Kit" folder of the user's own Drive. Sign-in uses the same Google Cloud client as PsychInterview, with the `drive.file` permission. **Setup:** in Google Cloud Console, the client's Authorized redirect URIs must include `https://isaymotion.github.io/wardkit/`. Set `CLIENT_ID` to `''` to hide every Google button.
 - Backup: export everything the app saves on this device to a file, import it elsewhere, and undo the last import.
 - Accessible by default: skip link, visible focus, reduced-motion support, safe-area padding for notched phones.
 - No build step and no dependencies. Progress and settings are saved in the browser on each device.
@@ -43,6 +44,7 @@ Upload everything in this folder to the root of the repository, keeping the fold
 README.md
 index.html              App shell (top bar, sidebar menu, footer, bottom tabs)
 css/app.css             Styles (light and dark themes)
+js/gdocs.js             Google sign-in and Save to Google Docs; must load before js/app.js
 js/app.js               Router, menu, views (VIEWS), navigation (NAV), search, theme, backup
 data/app-meta.js        App name, version, attribution (window.APP_META), menu links (window.APP_LINKS)
                         and the commented MIGRATE_KEYS example
@@ -99,4 +101,4 @@ Reusable CSS classes are in `css/app.css`: `btn`, `btn--solid`, `link-btn`, `fil
 
 App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
-A tool for the Psychiatry and Public Mental Health Residency Training Program, Mariveles Mental Wellness and General Hospital. Everything you enter stays on this device unless you export it; nothing is sent to a server.
+A tool for the Psychiatry and Public Mental Health Residency Training Program, Mariveles Mental Wellness and General Hospital. Everything you enter stays on this device unless you export it or save it to your own Google Drive.

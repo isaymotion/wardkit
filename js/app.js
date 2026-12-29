@@ -680,6 +680,7 @@
         segGroup('aboutTextSize', t('textsize.title'), sizes, String(store.get('textSize', '100'))) +
         (window.Skins ? Skins.pickerHTML(t('skin.title')) : '') +
       '</div>' +
+      (window.GDocs && GDocs.ready ? '<h2>Google account</h2><div class="card" id="g-account">' + GDocs.accountHTML() + '</div>' : '') +
       '<h2>' + esc(t('about.tips')) + '</h2><div class="card"><ul class="prose" style="margin:0;padding-left:1.2em">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<li>' + rich(t('about.tip' + i)) + '</li>'; }).join('') +
       '</ul></div></div>';
@@ -728,7 +729,7 @@
     var tab = MHTABS[key] || { label: key };
     return '<a class="' + (cls || 'btn') + '" href="' + esc(mhHref(key)) + '" target="_blank" rel="noopener">' + esc(tab.label) + ' ' + icon('external', 'btn-ico') + '</a>';
   }
-  var AID_NOTE = '<div class="callout"><p class="callout__title">Educational and clinical aid</p>Not a substitute for MMWGH protocols, your consultant’s judgement or legal advice. Do not enter patient names or identifiers; anything saved stays on this device only.</div>';
+  var AID_NOTE = '<div class="callout"><p class="callout__title">Educational and clinical aid</p>Not a substitute for MMWGH protocols, your consultant’s judgement or legal advice. Do not enter patient names or identifiers; anything saved stays on this device unless you export it or save it to Google Docs.</div>';
 
   /* ----- MHact pocket cards, read at runtime from MHact's own pocket.js (same origin) ----- */
   var pocket = { state: 'idle', cards: null, waiters: [] };
@@ -873,6 +874,46 @@
     return parts.join(' ');
   }
 
+  /* ----- Google Docs copies (js/gdocs.js does the sign-in and the upload). Code labels only, never names. ----- */
+  var GDOC_FOOT = '<p><em>Made with Ward Kit. Educational and clinical aid, not a substitute for MMWGH protocols.</em></p>';
+  function docTable(head, rows) {
+    return '<table><tr>' + head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }
+  function scaleDoc(sc, ans, ev) {
+    return { title: sc.name + ' result ' + todayISO(), html: '<h1>' + esc(sc.full) + ' (' + esc(sc.name) + ')</h1><p>Exported ' + esc(fmtDate(todayISO())) + '</p>' +
+      '<p><strong>Total: ' + ev.total + ' / ' + scaleMax(sc) + (ev.band ? ', ' + esc(ev.band) : '') + '</strong>' + (ev.complete ? '' : ' (incomplete: ' + ev.answered + ' of ' + ev.need + ' items rated)') + '</p>' +
+      ev.flags.map(function (f) { return '<p><strong>Note:</strong> ' + esc(f) + '</p>'; }).join('') +
+      docTable(['Item', 'Score', 'Rating'], sc.items.map(function (it) {
+        var on = has(ans, it.n), o = on ? it.opts.filter(function (x) { return x[0] === Number(ans[it.n]); })[0] : null;
+        return [it.n + '. ' + it.title + (it.total === false ? ' (not scored)' : ''), on ? ans[it.n] : '', o ? o[1] || '' : 'Not rated'];
+      })) + (sc.verified ? '' : '<p>Item wording and severity bands are pending Dr. Navarro’s review.</p>') + '<p>Source: ' + esc(sc.source) + '</p>' + GDOC_FOOT };
+  }
+  function savedDoc(label) {
+    var rows = getResults().filter(function (r) { return r.label === label; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.at - b.at; });
+    return { title: label + ' scale results ' + todayISO(), html: '<h1>Scale results: ' + esc(label) + '</h1><p>Exported ' + esc(fmtDate(todayISO())) + '</p>' +
+      docTable(['Date', 'Scale', 'Total', 'Band'], rows.map(function (r) { var sc = scaleById(r.scale); return [r.date, sc ? sc.name : r.scale, r.total + (sc ? ' / ' + scaleMax(sc) : '') + (r.complete ? '' : ' (incomplete)'), r.band || '']; })) + GDOC_FOOT };
+  }
+  function dcDoc(ans) {
+    var c = dcCount(ans), names = { done: 'Done', na: 'N/A', open: 'Open' };
+    return { title: 'Discharge checklist ' + todayISO(), html: '<h1>Discharge and social needs checklist</h1><p>Exported ' + esc(fmtDate(todayISO())) + '. <strong>' + c.done + ' of ' + c.total + ' done' + (c.na ? ', ' + c.na + ' N/A' : '') + ', ' + c.open.length + ' open.</strong></p>' +
+      DC.sections.map(function (s) { return '<h2>' + esc(s.title) + '</h2>' + docTable(['Item', 'Status', 'Refer to'], s.items.map(function (it) { return [it.text, names[ans[it.id]] || 'Open', it.refer || '']; })); }).join('') +
+      '<p>Not yet in this checklist: ' + esc(DC.pending) + '</p>' + GDOC_FOOT };
+  }
+  function guideDoc() {   // the guide page on screen, with its warnings, without buttons, calculators and in-app links
+    var pg = main.querySelector('.gd').cloneNode(true), title = pg.querySelector('h1').textContent;
+    Array.prototype.forEach.call(pg.querySelectorAll('button, .crumb, .gd__tool, .mh-links, .gd__inline, [data-copy-status], svg, .gd__save'), function (n) { n.remove(); });
+    Array.prototype.forEach.call(pg.querySelectorAll('h2'), function (n) { if (n.textContent === 'Related') n.remove(); });
+    Array.prototype.forEach.call(pg.querySelectorAll('a[href^="#"]'), function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
+    Array.prototype.forEach.call(pg.querySelectorAll('.callout__title'), function (n) { n.innerHTML = '<strong>' + n.innerHTML + '</strong>'; });
+    return { title: title + ' (Ward Kit guide)', html: pg.innerHTML + '<p>Exported ' + esc(fmtDate(todayISO())) + ' from Ward Kit ' + esc(META.version || '') + '.</p>' };
+  }
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-gdoc]') : null; if (!b || !window.GDocs) return;
+    var k = b.getAttribute('data-gdoc');
+    if (k === 'label') GDocs.save(savedDoc(b.getAttribute('data-label')));
+    else if (k === 'guide') GDocs.save(guideDoc());
+  });
+
   TITLES.scales = 'Scales';
   VIEWS.scales = function (id, sub, label) {
     if (id === 'saved') return scalesSavedView(sub);
@@ -909,7 +950,7 @@
       }).join('') + '</form>' +
       '<div class="scoremini" aria-hidden="true"><span class="scoremini__t" id="sm-total"></span><span class="scoremini__b" id="sm-band"></span><a class="scoremini__f" id="sm-flags" href="#" hidden></a></div>' +
       '<div class="scorebar" id="sc-result" aria-live="polite"><div class="scorebar__main"><span class="scorebar__total" id="sc-total"></span><span class="scorebar__band" id="sc-band"></span></div><div class="scorebar__flags" id="sc-flags"></div>' +
-        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="sc-copy">Copy result</button><button type="button" class="btn" id="sc-clear">Clear</button></div><p class="scorebar__status muted" id="sc-status" role="status"></p></div>' +
+        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="sc-copy">Copy result</button>' + (window.GDocs ? GDocs.button('id="sc-gdoc"') : '') + '<button type="button" class="btn" id="sc-clear">Clear</button></div><p class="scorebar__status muted" id="sc-status" role="status"></p></div>' +
       '<h2>Save to a code label</h2><div class="card save">' +
         '<label class="field" for="sc-label"><span>Code label (no names, initials or hospital numbers). Example: MW-B12 or ACIU1-03.</span><input id="sc-label" maxlength="24" list="sc-labels" value="' + esc(lastLabel) + '" placeholder="e.g. MW-B12"></label>' +
         '<datalist id="sc-labels">' + labels.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('') + '</datalist>' +
@@ -971,6 +1012,13 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { st.textContent = txt; });
       else st.textContent = txt;
     });
+    var gd = document.getElementById('sc-gdoc');
+    if (gd) gd.addEventListener('click', function () {
+      var ev = evaluate(sc, ans);
+      if (!ev.answered) { document.getElementById('sc-status').textContent = 'Rate at least one item first.'; return; }
+      document.getElementById('sc-status').textContent = '';
+      GDocs.save(scaleDoc(sc, ans, ev));
+    });
     document.getElementById('sc-clear').addEventListener('click', function () {
       ans = {}; store.del(draftKey(id));
       Array.prototype.forEach.call(form.querySelectorAll('input:checked'), function (i) { i.checked = false; });
@@ -1001,7 +1049,7 @@
     return '<div class="wrap page">' + crumb('#/scales', 'Scales') + '<header class="page__head"><h1>Saved results</h1><p>Stored only on this device, under code labels. Delete a label when the patient is discharged.</p></header>' +
       (labels.length ? labels.map(function (l) {
         var list = by[l].slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-        return '<div class="card saved"><div class="saved__head"><h2>' + esc(l) + '</h2><button type="button" class="link-btn" data-del-label="' + esc(l) + '">Delete label</button></div>' +
+        return '<div class="card saved"><div class="saved__head"><h2>' + esc(l) + '</h2><button type="button" class="link-btn" data-del-label="' + esc(l) + '">Delete label</button></div><p>' + (window.GDocs ? GDocs.button('data-gdoc="label" data-label="' + esc(l) + '"') : '') + '</p>' +
           '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scale</th><th>Total</th><th>Band</th></tr></thead><tbody>' + list.map(function (r) {
             var sc = scaleById(r.scale) || { name: r.scale, id: r.scale };
             return '<tr><td>' + esc(r.date) + '</td><td><a href="#/scales/' + esc(sc.id) + '">' + esc(sc.name) + '</a></td><td>' + r.total + (r.complete ? '' : ' *') + '</td><td>' + esc(r.band || '') + '</td></tr>';
@@ -1059,7 +1107,7 @@
         }).join('') + '</div>';
       }).join('') + '</form>' +
       '<div class="scorebar" id="dc-result" aria-live="polite"><div class="scorebar__main"><span class="scorebar__total" id="dc-total"></span><span class="scorebar__band" id="dc-open"></span></div>' +
-        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="dc-copy">Copy summary</button><button type="button" class="btn" id="dc-clear">Clear</button></div><p class="scorebar__status muted" id="dc-status" role="status"></p></div>' +
+        '<div class="scorebar__actions"><button type="button" class="btn btn--solid" id="dc-copy">Copy summary</button>' + (window.GDocs ? GDocs.button('id="dc-gdoc"') : '') + '<button type="button" class="btn" id="dc-clear">Clear</button></div><p class="scorebar__status muted" id="dc-status" role="status"></p></div>' +
       '<h2>Save to a code label</h2><div class="card save">' +
         '<label class="field" for="dc-label"><span>Code label (no names, initials or hospital numbers). Example: MW-B12 or ACIU1-03.</span><input id="dc-label" maxlength="24" list="dc-labels" value="' + esc(store.get('scales.lastLabel', '')) + '" placeholder="e.g. MW-B12"></label>' +
         '<datalist id="dc-labels">' + labels.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('') + '</datalist>' +
@@ -1092,6 +1140,8 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { st.textContent = txt; });
       else st.textContent = txt;
     });
+    var gd = document.getElementById('dc-gdoc');
+    if (gd) gd.addEventListener('click', function () { GDocs.save(dcDoc(ans)); });
     document.getElementById('dc-clear').addEventListener('click', function () {
       ans = {}; store.del('discharge.draft');
       Array.prototype.forEach.call(form.querySelectorAll('input[value="open"]'), function (i) { i.checked = true; });
@@ -1224,7 +1274,7 @@
   VIEWS.protocols = function (id) {
     if (id) {
       var pg = gPage(id); if (!pg) return missingView();
-      return '<div class="wrap page gd">' + crumb('#/protocols', 'ACIU/ER protocols') + '<header class="page__head"><h1>' + esc(pg.title) + '</h1><p>' + esc(pg.sum) + '</p></header>' +
+      return '<div class="wrap page gd">' + crumb('#/protocols', 'ACIU/ER protocols') + '<header class="page__head"><h1>' + esc(pg.title) + '</h1><p>' + esc(pg.sum) + '</p>' + (window.GDocs && GDocs.ready ? '<p class="gd__save">' + GDocs.button('data-gdoc="guide"') + '</p>' : '') + '</header>' +
         (pg.extra ? '<div class="callout callout--caution"><p class="callout__title">Suggested addition, not in the senior’s guide</p>Pending Dr. Navarro’s review. This is general information and not an MMWGH protocol. Call your senior or consultant.</div>' : gBanner(true)) +
         '<div class="gd__body">' + pg.blocks.map(gBlock).join('') + '</div>' + (pg.extra ? '<h2>Source</h2>' + gSrc(pg.src) + AID_NOTE : gFoot()) + '</div>';
     }
@@ -1284,6 +1334,7 @@
   });
   GD.pages.forEach(function (p) { SEARCH_INDEX.push({ title: p.title, text: (p.sum + ' ' + p.blocks.map(gFlat).join(' ')).replace(/\*\*/g, ''), href: '#/protocols/' + p.id, kind: 'Protocol' }); });
   MEDS.list.forEach(function (m) { SEARCH_INDEX.push({ title: m.name, text: [medClsName(m.cls)].concat(m.dose, m.forms, m.notes, m.ae).join('; '), href: '#/meds/' + m.id, kind: 'Med' }); });
+  if (window.GDocs && GDocs.ready) SEARCH_INDEX.push({ title: 'Google account', text: 'Sign in with Google, sign out, use another account, save to Google Docs, export, Drive', href: '#/about', kind: 'Settings' });
   if (MEDS.equiv.title) SEARCH_INDEX.push({ title: MEDS.equiv.title, text: MEDS.equiv.base + ' ' + MEDS.equiv.groups.map(function (g) { return g[1].map(function (r) { return r[0]; }).join(' '); }).join(' '), href: '#/meds/equivalents', kind: 'Med' });
 
   /* ----- Tabs still to build (placeholders so the shell shows the whole plan) ----- */
