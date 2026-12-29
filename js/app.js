@@ -122,6 +122,7 @@
     { label: 'ACIU/ER protocols', href: '#/protocols', icon: 'alert', group: 'Screens' },
     { label: 'By post', href: '#/posts', icon: 'map', group: 'Screens' },
     { label: 'Discharge and social needs', href: '#/discharge', icon: 'door', group: 'Screens' },
+    { label: 'Referrals and endorsement', href: '#/refer', icon: 'users', group: 'Screens' },
     /* ===== add your screens' NAV entries here, e.g. { label: 'Birthdays', href: '#/birthdays', icon: 'calendar', group: 'Screens' }, ===== */
     { label: 'How to Use', href: '#/how-to-use', icon: 'help', group: 'App', tile: false },
     { label: 'What’s new', tkey: 'nav.whatsNew', href: '#/whats-new', icon: 'news', group: 'App', tile: false, badge: 'news' },
@@ -620,7 +621,8 @@
       var dd = store.get('discharge.draft', null);
       if (dd && Object.keys(dd).length) { var c = dcCount(dd); resume = { href: '#/discharge', title: 'Discharge checklist', meta: (c.done + c.na) + ' of ' + c.total + ' ticked' }; }
     }
-    var label = store.get('scales.lastLabel', '');
+    if (!resume && Refer.count()) resume = { href: '#/refer', title: 'Referral draft', meta: Refer.count() + ' on this device', plain: true };   // never the patient's name here
+    var label = resume && resume.plain ? '' : store.get('scales.lastLabel', '');
     var savedN = getResults().length, dcN = dcSaved().length;
     function tile(href, ico, title, meta) {
       return '<a class="hub" href="' + href + '">' + icon(ico, 'hub__ico') + '<span class="hub__t">' + esc(title) + '</span><span class="hub__m">' + esc(meta) + '</span></a>';
@@ -629,9 +631,10 @@
     return '<div class="wrap home2">' +
       '<div class="home2__head"><p class="home2__eyebrow">Psychiatry · ' + esc((window.HOSPITAL || {}).shortName || 'MMWGH') + '</p><h1 class="home2__h">What do you need on the ward?</h1></div>' +
       '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Medicines, orders, scales, MH Act…</span></button>' +
-      (resume ? '<a class="resume" href="' + resume.href + '"><span class="resume__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="resume__body"><span class="resume__k">Resume</span><span class="resume__t">' + esc(resume.title) + (label ? ' · ' + esc(label) : '') + '</span><span class="resume__m">' + esc(resume.meta) + ' · draft on this device</span></span>' + icon('chevron', 'resume__go') + '</a>' : '') +
+      (resume ? '<a class="resume" href="' + resume.href + '"><span class="resume__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="resume__body"><span class="resume__k">Resume</span><span class="resume__t">' + esc(resume.title) + (label ? ' · ' + esc(label) : '') + '</span><span class="resume__m">' + esc(resume.meta) + (resume.plain ? '' : ' · draft on this device') + '</span></span>' + icon('chevron', 'resume__go') + '</a>' : '') +
       '<div class="hubs">' +
         tile('#/protocols', 'alert', 'ACIU/ER', 'Orders, triage, referrals') +
+        tile('#/refer', 'users', 'Referrals', 'Messages, endorsement, orders') +
         tile('#/meds', 'pill', 'Meds', MEDS.list.length + ' medicines and doses') +
         tile('#/legal', 'gavel', 'Legal', SITS.length + ' situations · MH Act') +
         tile('#/scales', 'gauge', 'Scales', scs.filter(function (x) { return x.items; }).length + ' scales' + (savedN ? ' · ' + savedN + ' saved' : '')) +
@@ -729,7 +732,7 @@
     var tab = MHTABS[key] || { label: key };
     return '<a class="' + (cls || 'btn') + '" href="' + esc(mhHref(key)) + '" target="_blank" rel="noopener">' + esc(tab.label) + ' ' + icon('external', 'btn-ico') + '</a>';
   }
-  var AID_NOTE = '<div class="callout"><p class="callout__title">Educational and clinical aid</p>Not a substitute for MMWGH protocols, your consultant’s judgement or legal advice. Do not enter patient names or identifiers; anything saved stays on this device unless you export it or save it to Google Docs.</div>';
+  var AID_NOTE = '<div class="callout"><p class="callout__title">Educational and clinical aid</p>Not a substitute for MMWGH protocols, your consultant’s judgement or legal advice. Do not enter patient names or identifiers, except on the Referrals and endorsement pages; anything saved stays on this device unless you export it or save it to Google Docs.</div>';
 
   /* ----- MHact pocket cards, read at runtime from MHact's own pocket.js (same origin) ----- */
   var pocket = { state: 'idle', cards: null, waiters: [] };
@@ -1211,8 +1214,9 @@
     if (b.tool) return gTool(b.tool);
     if (b.extra) return '<section class="gd__extra"><p class="gd__tag">Suggested addition, not in the senior’s guide</p><h3>' + esc(b.extra.title) + '</h3>' + b.extra.blocks.map(function (x) {
       return x.links ? '<p class="gd__inline">' + x.links.map(function (l) { return '<a href="' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</p>' : gBlock(x); }).join('') + gSrc(b.extra.src) + '</section>';
+    if (b.refer) return '<section class="card gd__order"><h3>' + esc(b.refer.title) + '</h3>' + (b.refer.text ? '<p>' + gText(b.refer.text) + '</p>' : '') + '<div class="rf__pick">' + b.refer.to.map(function (l) { return '<a class="btn" href="#/refer/' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</div></section>';
     if (b.links) return '<h2>Related</h2><div class="mh-links">' + b.links.map(function (l) { return '<a class="btn" href="' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</div>';
-    if (b.order) return '<section class="card gd__order"><div class="gd__orderhead"><h3>' + esc(b.order.title) + '</h3><button type="button" class="btn" data-copy-order="' + esc(b.order.id) + '" aria-label="Copy ' + esc(b.order.title.toLowerCase()) + '">Copy</button></div>' +
+    if (b.order) return '<section class="card gd__order"><div class="gd__orderhead"><h3>' + esc(b.order.title) + '</h3>' + (b.order.fill ? '<a class="btn" href="' + esc(b.order.fill) + '">Tick and edit</a>' : '') + '<button type="button" class="btn" data-copy-order="' + esc(b.order.id) + '" aria-label="Copy ' + esc(b.order.title.toLowerCase()) + '">Copy</button></div>' +
       '<ul class="gd__lines">' + b.order.lines.map(function (l) { return '<li' + (/^- /.test(l) ? ' class="is-sub"' : '') + '>' + esc(l.replace(/^- /, '')) + '</li>'; }).join('') + '</ul><p class="muted small" role="status" data-copy-status></p></section>';
     return '';
   }
@@ -1245,7 +1249,7 @@
       if (!(a > 0 && b > 0)) { out.textContent = 'Enter both values.'; return; }
       if (b > 10 || a < 40 || a > 150) { out.textContent = 'Check the values: MCV is usually 60 to 120, and RBC 2 to 7.'; return; }
       var x = a / b;
-      out.innerHTML = '<strong>' + (Math.floor(x * 10) / 10).toFixed(1) + '</strong>. ' + (x < 13 ? 'Below 13: request a PBS and refer to GMS.' : '13 or above: the guide gives no further step. Ask your senior.');
+      out.innerHTML = '<strong>' + (Math.floor(x * 10) / 10).toFixed(1) + '</strong>. ' + (x < 13 ? 'Below 13: request a PBS and refer to GMS. <button type="button" class="btn" data-mentzer="Mentzer index ' + (Math.floor(x * 10) / 10).toFixed(1) + ' (MCV ' + a + ' fL, RBC ' + b + ')">Write the GMS message</button>' : '13 or above: the guide gives no further step. Ask your senior.');
       return;
     }
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val('date'));
@@ -1260,6 +1264,7 @@
       : line('1 month', gMonthOn(d)) + '<br>' + line('2 weeks (HAMA)', new Date(d.getFullYear(), d.getMonth(), d.getDate() + 14))) + '<br><span class="muted">Holidays are not checked.</span>';
   }
   AFTER.protocols = function () { Array.prototype.forEach.call(main.querySelectorAll('.gd__tool'), gRunTool); };
+  main.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-mentzer]') : null; if (b) Refer.mentzer(b.getAttribute('data-mentzer')); });
   main.addEventListener('input', function (e) { var b = e.target.closest ? e.target.closest('.gd__tool') : null; if (b) gRunTool(b); });
   function gFlat(b) {   // plain words for search
     if (b.extra) return b.extra.title + ' ' + b.extra.blocks.map(gFlat).join(' ');
@@ -1267,6 +1272,7 @@
     if (b.tool === 'mentzer') return 'Mentzer index calculator MCV RBC';
     if (b.order) return b.order.title + ' ' + b.order.lines.join(' ');
     if (b.ul) return b.ul.map(function (i) { return typeof i === 'string' ? i : i.t + ' ' + i.sub.join(' '); }).join(' ');
+    if (b.refer) return b.refer.title + ' ' + b.refer.to.map(function (l) { return l[1]; }).join(' ');
     return b.h || b.p || b.note || b.check || '';
   }
   function gPage(id) { for (var i = 0; i < GD.pages.length; i++) if (GD.pages[i].id === id) return GD.pages[i]; return null; }
@@ -1296,6 +1302,22 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.lines.join('\n')).then(function () { st.textContent = 'Copied. Fill in the blanks and remove what does not apply.'; }, bad);
     else bad();
   });
+
+  /* ----- Referrals, endorsement and admitting orders (v0.10.0): js/refer.js, wording in data/referrals.js ----- */
+  function saveFile(text, name, done) {
+    var file = null; try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+    if (isStandalone() && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { done(true); }, function () { done(false); }); return; }
+    var url = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000); done(true);
+  }
+  function isStandalone() { return !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); }
+  Refer.init({ main: main, esc: esc, icon: icon, crumb: crumb, missingView: missingView, today: todayISO, version: META.version, saveFile: saveFile,
+    standaloneIOS: function () { return !!navigator.standalone; }, rerender: function () { route({ keepScroll: true }); } });
+  TITLES.refer = 'Referrals and endorsement';
+  VIEWS.refer = function (id, preset) { return Refer.view(id, preset); };
+  AFTER.refer = function () { Refer.after(); };
+  Refer.index().forEach(function (r) { SEARCH_INDEX.push(r); });
 
   var medCls = '';
   function medById(id) { for (var i = 0; i < MEDS.list.length; i++) if (MEDS.list[i].id === id) return MEDS.list[i]; return null; }
