@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.10.1',
+    date: '2026-12-29',
+    title: 'ACIU, Meds and Referrals in the bottom menu',
+    items: [
+      { type: 'update', text: 'Bottom menu: on phones and tablets it now opens ACIU, Meds and Referrals. For Scales, Legal, Discharge and everything else, tap the menu button at the top left. Tap the Ward Kit logo to go Home.' }
+    ]
+  },
+  {
     version: '0.10.0',
     date: '2026-12-29',
     title: 'Referrals, endorsement and admitting orders',
