@@ -18,7 +18,7 @@ window.LEGAL_SITUATIONS = [
   { id: 'restraint', title: 'Restraint or treatment without consent',
     when: 'Emergency sedation, physical or chemical restraint, or treating someone who lacks capacity for that decision.',
     keys: ['sec13', 'mhaPathways', 'review'], cards: ['s13', 'consent'],
-    note: 'MHact’s Sec. 13 checklist covers the legal half and leaves observation frequency and doses to facility guidelines. Ward Kit’s ACIU/ER protocols will hold the clinical half once MMWGH’s protocols are added.',
+    note: 'MHact’s Sec. 13 checklist covers the legal half and leaves observation frequency and doses to facility guidelines. The first-year guide’s medicines and restraint orders are in ACIU/ER › Acutely agitated patient.',
     posts: ['ACIU1', 'ACIU2', 'ER', 'MW', 'FW'] },
   { id: 'irb', title: '15-day review of involuntary treatment',
     when: 'Tracking review dates after treatment without consent starts.',

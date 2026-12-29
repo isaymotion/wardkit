@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.8.0',
+    date: '2026-12-29',
+    title: 'ACIU/ER guide and medicines',
+    items: [
+      { type: 'feature', text: 'ACIU/ER protocols: agitated patient, ER triage, admission, discharge and transfer orders, endorsement, abnormal labs and who to refer to, from a senior resident’s first-year guide. Order sets have a Copy button, and an Admission day by day page lists every deadline.', href: '#/protocols' },
+      { type: 'feature', text: 'Meds: doses, formats and adverse effects for 28 medicines, with a chlorpromazine equivalents table. Everything is in search.', href: '#/meds' },
+      { type: 'feature', text: 'Small calculators: reassessment date after a ward transfer, OPU follow-up date, and the Mentzer index. Nothing typed there is saved.', href: '#/protocols/transfer' },
+      { type: 'content', text: 'Suggested additions, labelled as not in the senior’s guide: de-escalation steps, monitoring after tranquillisers, first steps for a fall, seizure, suicide or escape attempt, NMS and serotonin syndrome, acute dystonia, catatonia, alcohol withdrawal and lithium toxicity, with sources where there is one.', href: '#/protocols' },
+      { type: 'content', text: 'This content is pending Dr. Navarro’s review. Items marked “To confirm” are blank, unclear or different from the drug label.' }
+    ]
+  },
+  {
     version: '0.7.0',
     date: '2026-12-24',
     title: 'How to Use, with a guided tour',

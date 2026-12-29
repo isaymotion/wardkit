@@ -3,8 +3,22 @@
    Patient safety: tours here only point. No step may rate an item, type a label, tick a checklist or press Save, Copy or Clear. */
 window.HOWTO = {
   prefix: 'wardkit:v1:',
-  quick: ['around', 'scales', 'legal', 'discharge', 'display', 'backup'],
+  quick: ['around', 'protocols', 'scales', 'legal', 'discharge', 'display', 'backup'],
   topics: [
+    {
+      id: 'protocols', title: 'Look up orders and doses', summary: 'ACIU/ER guide, order sets and medicines',
+      body: [
+        { steps: ['Tap **ACIU/ER** on Home and choose what you are doing, for example an admission.', 'Tap **Copy** on an order set, paste it, then fill in the blanks and remove what does not apply.', 'For doses and formats, open **Meds**.'] },
+        'Everything is also in search. Type a medicine, a lab result or a unit such as HACT.',
+        'Boxes and pages marked as a **suggested addition** are not in the senior’s guide.',
+        { note: 'This comes from a senior resident’s first-year guide and is not an approved protocol. Ask your senior about anything marked **To confirm**.' }
+      ],
+      tour: [
+        { quick: true, at: '#/protocols', target: 'main a[href="#/protocols/admission"]', title: 'Orders and steps', text: 'Tap what you are doing on duty to see the steps and the orders to write.' },
+        { at: '#/protocols/admission', target: '[data-copy-order="admit"]', title: 'Copy an order set', text: 'Copies the orders as text. Fill in the blanks and remove what does not apply.' },
+        { at: '#/meds', target: 'main a[href="#/meds/aripiprazole"]', title: 'Check a medicine', text: 'Tap a medicine for its dose, formats and adverse effects.' }
+      ]
+    },
     {
       id: 'scales', title: 'Score a rating scale', summary: 'Rate, copy the result and follow the trend',
       body: [
@@ -53,8 +67,8 @@ window.HOWTO = {
       ]
     },
     {
-      id: 'soon', title: 'What is not ready yet', summary: 'Meds, ACIU/ER protocols, By post',
-      body: ['**Meds**, **ACIU/ER protocols** and **By post** are in the menu but still being built. They will open once the hospital’s protocols have been added.']
+      id: 'soon', title: 'What is not ready yet', summary: 'By post, and hospital emergency steps',
+      body: ['**By post** is in the menu but still being built. The first steps for a fall, seizure, suicide attempt or escape attempt are general suggestions until the hospital’s own procedure is added.']
     }
   ]
 };
