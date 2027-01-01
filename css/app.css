@@ -507,3 +507,13 @@ html.focus-mode .site-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom
 @media (min-width:900px){
   .rf__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:start}
 }
+
+/* Tables with 4 or more columns: one card for each row on phones, so the last column is never cut off */
+@media (max-width:560px){
+.gd__stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gd__stack table,.gd__stack tbody,.gd__stack tr,.gd__stack th,.gd__stack td{display:block;width:auto;min-width:0}
+.gd__stack tr{padding:12px 14px;border-bottom:1px solid var(--rule)}
+.gd__stack tr:last-child{border-bottom:0}
+.gd__stack tbody th,.gd__stack td{padding:3px 0;border:0;background:none}
+.gd__stack td::before{content:attr(data-label) ": ";font-weight:700;color:var(--ink-2)}
+}

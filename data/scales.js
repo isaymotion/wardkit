@@ -202,6 +202,7 @@
 
   /* Licensed scales: link only, never reproduce. */
   window.SCALE_LINKS = [
+    { name: 'C-SSRS (Columbia-Suicide Severity Rating Scale)', href: 'https://cssrs.columbia.edu/wp-content/uploads/C-SSRS-Screener-with-triage-points-2026.pdf', note: 'Named on ACIU rounds. Use the official form and its exact questions.' },
     { name: 'MoCA (Montreal Cognitive Assessment)', href: 'https://mocacognition.com/', note: 'Licensed; training and certification required. Use the official form.' },
     { name: 'YMRS (Young Mania Rating Scale)', href: 'https://www.cambridge.org/core/journals/the-british-journal-of-psychiatry/article/rating-scale-for-mania-reliability-validity-and-sensitivity/34DE3C8ED1EB65C54E87970C87BC0528', note: 'Copyright Royal College of Psychiatrists (1978). Use your hospital’s licensed copy; Ward Kit can score it once permission is confirmed.' }
   ];
