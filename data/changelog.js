@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.11.1',
+    date: '2027-01-01',
+    title: 'ACIU 2 stay confirmed',
+    items: [
+      { type: 'correction', text: 'The maximum stay in ACIU 2 is confirmed as 14 days, so its “To confirm” note is gone.', href: '#/protocols/wardrules' }
+    ]
+  },
+  {
     version: '0.11.0',
     date: '2027-01-01',
     title: 'Notes from ACIU rounds, and fuller medicine entries',

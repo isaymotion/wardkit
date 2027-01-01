@@ -224,9 +224,8 @@
       blocks: [
         { note: 'You are never alone in managing patients. Refer to your immediate senior or the consultant. It is better to ask.' },
         { h: 'Time limits' },
-        { ul: ['Adjust medicines every **3 days**.', 'The maximum stay is **14 days**.'] },
+        { ul: ['Adjust medicines every **3 days**.', 'The maximum stay in ACIU 2 is **14 days**. The first-year guide suggests considering ward transfer from Day 9.'] },
         { check: 'The first-year guide says to adjust from the 3rd day, then every **other** day. Rounds said every 3 days. Ask which one the ACIU follows.' },
-        { check: 'The rounds note says “maximum duration 14 days”. It is read here as the length of stay in ACIU 2. The guide suggests considering ward transfer from Day 9.' },
         { h: 'Charting' },
         { ul: ['Always write the **admission diagnosis**. If it is missing, the records section will return the chart to you as a deficiency.', 'On reassessment, check the **front sheet** for the number of admissions.', 'If the diagnosis changes later, update it in the **progress notes**, and say why.', 'The physical examination and substance history are very important. Do not skip them.'] },
         { links: [['#/protocols/timeline', 'Admission day by day'], ['#/protocols/admission', 'Admission'], ['#/protocols/transfer', 'Transfer to the ward'], ['#/refer/update', 'Update a senior or consultant']] }
