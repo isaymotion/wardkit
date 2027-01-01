@@ -220,13 +220,40 @@
         { links: [['#/scales/ciwa', 'Open CIWA-Ar'], ['#/protocols/withdrawal', 'Alcohol withdrawal: first steps'], ['#/meds/ascorbic', 'Ascorbic acid'], ['#/meds/vitb', 'Vitamin B complex']] }
       ] },
 
+    { id: 'restraints', group: 'now', rounds: true, icon: 'list', title: 'Restraints: note and orders', sum: 'Progress note and doctor’s orders (DOS) to copy',
+      blocks: [
+        { note: 'Fill in every blank from what you see. Delete what does not apply, and discuss the case with your senior or consultant.' },
+        { order: { id: 'restraintnote', title: 'Progress note', lines: [
+          'S: Referred due to aggressive behavior towards ____',
+          'O: Seen adult ____ (female / male), ____ (agitated), ____ (cooperative / uncooperative), with ____ (good / poor) eye contact',
+          'Affect: ____ (irritable)',
+          'Shouting bouts: ____ (+ / -)',
+          'Repeats words from staff: ____ (+ / -)',
+          'Rest of MSE: ____ (findings, or unable to assess because ____)',
+          'A: ____ (needs improvement)',
+          'P: Please see DOS'] } },
+        { order: { id: 'restraintdos', title: 'Doctor’s orders (DOS)', lines: [
+          'Please place patient on 4-point restraints for up to 4 hours',
+          'Monitor every 30 minutes for the first hour, then every hour',
+          'Assist with eating, drinking and elimination',
+          'Strict aspiration precautions',
+          'Case discussed with Dr. ____'] } },
+        { p: 'The first-year guide’s version also orders vital signs at each check, and strict suicide, homicide, escape and assault precautions. It is in Acutely agitated patient.' },
+        add('Make the note complete', [
+          { ul: ['The **indication**: what the patient did, and who was at risk', 'What was tried first, such as talking, a quiet room or oral medicine', 'Time the restraints started, and who was told', 'Medicine given, with dose, route and time', 'At each check: vital signs, breathing, level of consciousness, and the color and warmth of hands and feet', 'What the patient must be able to do before release'] },
+          { p: '**Repeating words from staff** may be echolalia. With other signs, think of **catatonia** before giving more antipsychotic.' }]),
+        kap('Safety during restraint', [{ ul: ['Use it only when the danger cannot be controlled another way.', 'Have a trained team, and tell the patient what is happening and why.', 'Avoid face-down positions, and pressure on the chest or neck.', 'US hospital rules limit one order to 4 hours for adults, 2 hours for ages 9 to 17, and 1 hour below 9. They do not allow PRN restraint orders. MMWGH rules may differ.'] }],
+          [k('ch25-3', 's253-restraint', 'restraint')]),
+        { order: { id: 'restraintrelease', title: 'Release note (suggested, not from rounds)', lines: ['S: ____', 'O: Seen ____ (calm), ____ (follows instructions). VS: ____. Hands and feet: ____ (color, warmth, skin)', 'A: ____ (no longer a risk to self or others because ____)', 'P: Release from restraints at ____ (time). Continue to monitor every ____', 'Case discussed with Dr. ____'] } },
+        { links: [['#/protocols/agitated', 'Acutely agitated patient'], ['#/protocols/catatonia', 'Catatonia'], ['#/legal/restraint', 'Legal steps for restraint'], ['#/refer/senior', 'Refer to the senior']] }
+      ] },
+
     { id: 'wardrules', group: 'daily', rounds: true, icon: 'home', title: 'ACIU 2 rounds reminders', sum: 'Limits, paperwork and who to ask',
       blocks: [
         { note: 'You are never alone in managing patients. Refer to your immediate senior or the consultant. It is better to ask.' },
         { h: 'Time limits' },
-        { ul: ['Adjust medicines every **3 days**.', 'The maximum stay is **14 days**.'] },
+        { ul: ['Adjust medicines every **3 days**.', 'The maximum stay in ACIU 2 is **14 days**. The first-year guide suggests considering ward transfer from Day 9.'] },
         { check: 'The first-year guide says to adjust from the 3rd day, then every **other** day. Rounds said every 3 days. Ask which one the ACIU follows.' },
-        { check: 'The rounds note says “maximum duration 14 days”. It is read here as the length of stay in ACIU 2. The guide suggests considering ward transfer from Day 9.' },
         { h: 'Charting' },
         { ul: ['Always write the **admission diagnosis**. If it is missing, the records section will return the chart to you as a deficiency.', 'On reassessment, check the **front sheet** for the number of admissions.', 'If the diagnosis changes later, update it in the **progress notes**, and say why.', 'The physical examination and substance history are very important. Do not skip them.'] },
         { links: [['#/protocols/timeline', 'Admission day by day'], ['#/protocols/admission', 'Admission'], ['#/protocols/transfer', 'Transfer to the ward'], ['#/refer/update', 'Update a senior or consultant']] }
@@ -259,6 +286,7 @@
       'Restlessness after a dose may be **akathisia**. More antipsychotic makes it worse.'] }],
       src: [['https://isaymotion.github.io/KaplanStudy/#/drugs/lorazepam', KN + 'lorazepam'], k('ch25-3', 's253-pharm', 'emergency pharmacotherapy')] } }
   ]);
+  page('agitated').blocks[page('agitated').blocks.length - 1].links.unshift(['#/protocols/restraints', 'Restraints: note and orders']);
   page('agitated').blocks[page('agitated').blocks.length - 1].links.push(['#/meds/limits', 'Maximum doses']);
   var t = page('timeline').blocks[0].table.rows;
   t.splice(t.findIndex(function (r) { return /^Day 5/.test(r[0]); }), 0, ['Every 3 days', 'Adjust medicines (from rounds; the guide says every other day).']);
@@ -274,6 +302,6 @@
   before('admission', links, [{ note: 'From rounds: always write the **admission diagnosis**. A missing one comes back to you as a deficiency.' }]);
   page('admission').blocks[page('admission').blocks.length - 1].links.push(['#/protocols/history', 'History outline'], ['#/protocols/mse', 'MSE outline']);
   var w = page('words').blocks[0].table.rows;
-  w.push(['ANC', 'Absolute neutrophil count'], ['C-SSRS', 'Columbia-Suicide Severity Rating Scale'], ['d/c', 'Discontinue'], ['HPI', 'History of present illness'], ['LBM', 'Loose bowel movement'], ['MAP', 'Methamphetamine'], ['NMS', 'Neuroleptic malignant syndrome'], ['NSSI', 'Non-suicidal self-injury'], ['r/o', 'Rule out'], ['t/c', 'To consider'], ['THC', 'Cannabis'], ['UDT', 'Urine drug test'], ['ULN', 'Upper limit of normal'], ['VPA', 'Valproic acid']);
+  w.push(['ANC', 'Absolute neutrophil count'], ['C-SSRS', 'Columbia-Suicide Severity Rating Scale'], ['d/c', 'Discontinue'], ['DOS', 'Doctor’s order sheet'], ['HPI', 'History of present illness'], ['LBM', 'Loose bowel movement'], ['MAP', 'Methamphetamine'], ['NMS', 'Neuroleptic malignant syndrome'], ['NSSI', 'Non-suicidal self-injury'], ['r/o', 'Rule out'], ['t/c', 'To consider'], ['THC', 'Cannabis'], ['UDT', 'Urine drug test'], ['ULN', 'Upper limit of normal'], ['VPA', 'Valproic acid']);
   w.sort(function (a, b) { return a[0].toLowerCase() < b[0].toLowerCase() ? -1 : 1; });
 })(window.GUIDE);

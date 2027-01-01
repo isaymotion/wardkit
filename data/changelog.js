@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.11.1',
+    date: '2027-01-01',
+    title: 'Restraint note and orders',
+    items: [
+      { type: 'content', text: 'New page with a progress note, doctor’s orders and a release note for restraints, ready to copy.', href: '#/protocols/restraints' },
+      { type: 'update', text: 'The flupentixol entry has the memory aid from rounds.', href: '#/meds/lai-flupentixol' },
+      { type: 'correction', text: 'The maximum stay in ACIU 2 is confirmed as 14 days, so its “To confirm” note is gone.', href: '#/protocols/wardrules' }
+    ]
+  },
+  {
     version: '0.11.0',
     date: '2027-01-01',
     title: 'Notes from ACIU rounds, and fuller medicine entries',
