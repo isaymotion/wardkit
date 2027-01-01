@@ -20,6 +20,19 @@ window.HOWTO = {
       ]
     },
     {
+      id: 'present', title: 'Present a topic as slides', summary: 'For a report or a teaching session',
+      body: [
+        { steps: ['Open an ACIU/ER page or a medicine and tap **Present**. For a whole group, open **Present** in the menu.', 'On the first slide, choose **Short**, **Standard** or **Full**.', 'Swipe or tap the arrows to move. On a computer, press [[Space]] for the next answer or slide.', 'Tap **Exit** to go back to the page.'] },
+        'On a computer, **Presenter window** keeps your notes, the next slide and the clock on your laptop while the slides are on the projector.',
+        '**Save as PowerPoint**, on the first slide, makes a file you can edit. It needs a connection the first time, or the offline copy of the app.',
+        { note: 'The slides are not an approved protocol. Points marked **To confirm** stay on them, so settle those with your senior before you teach them.' }
+      ],
+      tour: [
+        { at: '#/protocols/agitated', target: '.g-present a', title: 'Present a page', text: 'Turns this page into full-screen slides. Choose the length on the first slide.' },
+        { at: '#/present', target: 'main a[href="#/present/c-ap"]', title: 'Present a whole group', text: 'One talk for a whole class of medicines or group of topics.' }
+      ]
+    },
+    {
       id: 'refer', title: 'Refer or endorse a patient', summary: 'Messages, the morning script and orders',
       body: [
         { steps: ['Tap **Referrals** on Home and choose who the message is for.', 'Fill in what you know. The message is written as you type.', 'Check **Still missing**. Tap an item to go to its box.', 'Tap **Copy**, then paste it into Viber. Ward Kit does not send anything.'] },

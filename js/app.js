@@ -105,7 +105,8 @@
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     chevron: '<path d="M9 5l7 7-7 7"/>',
-    back: '<path d="M15 5l-7 7 7 7"/>'
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    screen: '<path d="M3 4.5h18M4.5 4.5V15h15V4.5M12 15v3M8 20.5l4-2.5 4 2.5"/>'
   };
   function icon(name, cls) {
     return '<svg class="' + (cls || 'nav-ico') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.star) + '</svg>';
@@ -120,6 +121,7 @@
     { label: 'Scales', href: '#/scales', icon: 'gauge', group: 'Screens' },
     { label: 'Meds', href: '#/meds', icon: 'pill', group: 'Screens' },
     { label: 'ACIU/ER protocols', href: '#/protocols', icon: 'alert', group: 'Screens' },
+    { label: 'Present', href: '#/present', icon: 'screen', group: 'Screens' },
     { label: 'By post', href: '#/posts', icon: 'map', group: 'Screens' },
     { label: 'Discharge and social needs', href: '#/discharge', icon: 'door', group: 'Screens' },
     { label: 'Referrals and endorsement', href: '#/refer', icon: 'users', group: 'Screens' },
@@ -904,7 +906,7 @@
   }
   function guideDoc() {   // the guide page on screen, with its warnings, without buttons, calculators and in-app links
     var pg = main.querySelector('.gd').cloneNode(true), title = pg.querySelector('h1').textContent;
-    Array.prototype.forEach.call(pg.querySelectorAll('button, .crumb, .gd__tool, .mh-links, .gd__inline, [data-copy-status], svg, .gd__save'), function (n) { n.remove(); });
+    Array.prototype.forEach.call(pg.querySelectorAll('button, .crumb, .gd__tool, .mh-links, .gd__inline, [data-copy-status], svg, .gd__save, .g-present'), function (n) { n.remove(); });
     Array.prototype.forEach.call(pg.querySelectorAll('h2'), function (n) { if (n.textContent === 'Related') n.remove(); });
     Array.prototype.forEach.call(pg.querySelectorAll('a[href^="#"]'), function (n) { n.replaceWith(document.createTextNode(n.textContent)); });
     Array.prototype.forEach.call(pg.querySelectorAll('.callout__title'), function (n) { n.innerHTML = '<strong>' + n.innerHTML + '</strong>'; });
@@ -1300,11 +1302,11 @@
   VIEWS.protocols = function (id) {
     if (id) {
       var pg = gPage(id); if (!pg) return missingView();
-      return '<div class="wrap page gd">' + crumb('#/protocols', 'ACIU/ER protocols') + '<header class="page__head"><h1>' + esc(pg.title) + '</h1><p>' + esc(pg.sum) + '</p>' + (window.GDocs && GDocs.ready ? '<p class="gd__save">' + GDocs.button('data-gdoc="guide"') + '</p>' : '') + '</header>' +
+      return '<div class="wrap page gd">' + crumb('#/protocols', 'ACIU/ER protocols') + '<header class="page__head"><h1>' + esc(pg.title) + '</h1><p>' + esc(pg.sum) + '</p>' + presentLink('p-' + pg.id, pg.title) + (window.GDocs && GDocs.ready ? '<p class="gd__save">' + GDocs.button('data-gdoc="guide"') + '</p>' : '') + '</header>' +
         (pg.extra ? '<div class="callout callout--caution"><p class="callout__title">Suggested addition, not in the senior’s guide</p>Pending Dr. Navarro’s review. This is general information and not an MMWGH protocol. Call your senior or consultant.</div>' : pg.rounds ? gMixBanner('From ward rounds, expanded from Kaplan and other sources. Each box says where it came from.') : gBanner(true)) +
         '<div class="gd__body">' + pg.blocks.map(gBlock).join('') + '</div>' + (pg.extra ? '<h2>Source</h2>' + gSrc(pg.src) + AID_NOTE : pg.rounds ? '<h2>Source</h2><div class="prose small"><p>' + esc(GD.roundsSource) + '</p></div>' + AID_NOTE : gFoot()) + '</div>';
     }
-    return '<div class="wrap page gd"><header class="page__head"><h1>ACIU/ER protocols</h1><p>What to do and what to write on duty at the ACIU and ER triage.</p></header>' + gBanner() +
+    return '<div class="wrap page gd"><header class="page__head"><h1>ACIU/ER protocols</h1><p>What to do and what to write on duty at the ACIU and ER triage.</p>' + presentAll() + '</header>' + gBanner() +
       GD.groups.map(function (g) {
         return '<h2>' + esc(g[1]) + '</h2><div class="sit-list">' + GD.pages.filter(function (p) { return p.group === g[0]; }).map(function (p) {
           return '<a class="row sit" href="#/protocols/' + esc(p.id) + '">' + icon(p.icon, 'sit__ico') + '<span><h3>' + esc(p.title) + (p.extra ? ' <span class="gd__flag gd__flag--add">Added</span>' : p.rounds ? ' <span class="gd__flag gd__flag--add">Rounds</span>' : '') + '</h3><p>' + esc(p.sum) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>';
@@ -1355,19 +1357,19 @@
   VIEWS.meds = function (id) {
     if (id === 'equivalents') return equivView();
     var mp = (MEDS.pages || []).filter(function (x) { return x.id === id; })[0];
-    if (mp) return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(mp.title) + '</h1><p>' + esc(mp.sum) + '</p></header>' + gMixBanner('Put together from ward rounds, the first-year guide, Kaplan, Stahl and drug labels.') +
+    if (mp) return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(mp.title) + '</h1><p>' + esc(mp.sum) + '</p>' + presentLink('m-' + mp.id, mp.title) + '</header>' + gMixBanner('Put together from ward rounds, the first-year guide, Kaplan, Stahl and drug labels.') +
       '<div class="gd__body">' + mp.blocks.map(gBlock).join('') + '</div><h2>Source</h2>' + gSrc(mp.src) + AID_NOTE + '</div>';
     if (id) {
       var m = medById(id); if (!m) return missingView();
       function row(label, a) { return '<div class="gd__row"><dt>' + label + '</dt><dd>' + (a.length ? (a.length > 1 ? gList(a) : gText(a[0])) : '<span class="muted">Not in the guide</span>') + '</dd></div>'; }
-      return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(m.name) + '</h1><p>' + esc(medClsName(m.cls)) + '</p></header>' + gMixBanner('The first card is from a senior’s guide. Notes from rounds and from books are labelled below it.') +
+      return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(m.name) + '</h1><p>' + esc(medClsName(m.cls)) + '</p>' + presentLink('m-' + m.id, m.name) + '</header>' + gMixBanner('The first card is from a senior’s guide. Notes from rounds and from books are labelled below it.') +
         '<dl class="card gd__med">' + row('Dose', m.dose) + row('Available as', m.forms) + row('Notes', m.notes) + row('Adverse effects', m.ae) + '</dl>' +
         (m.rounds ? '<section class="gd__extra"><p class="gd__tag">From ACIU rounds, 1 January 2027</p>' + gList(m.rounds) + '</section>' : '') +
         (m.check || []).map(gCheck).join('') + (m.blocks || []).filter(function (x) { return !x.links; }).map(gBlock).join('') + medBooks(m.books) +
         (m.blocks || []).filter(function (x) { return x.links; }).map(gBlock).join('') + gFoot() + '</div>';
     }
     var cls = MEDS.classes.filter(function (c) { return !medCls || c[0] === medCls; });
-    return '<div class="wrap page gd"><header class="page__head"><h1>Meds</h1><p>Doses, formats and adverse effects from the first-year guide, with notes from rounds, Kaplan and Stahl.</p></header>' + gBanner() +
+    return '<div class="wrap page gd"><header class="page__head"><h1>Meds</h1><p>Doses, formats and adverse effects from the first-year guide, with notes from rounds, Kaplan and Stahl.</p>' + presentAll() + '</header>' + gBanner() +
       (MEDS.avoid ? '<h2>Medicines to avoid</h2><ul class="gd__ul">' + MEDS.avoid.map(function (a) { return '<li><strong>' + esc(a[0]) + ':</strong> <a href="#/meds/' + esc(a[2]) + '">' + esc(a[1]) + '</a>.</li>'; }).join('') + '</ul>' : '') +
       (MEDS.adjust ? '<h2>Adjusting doses</h2>' + gList(MEDS.adjust) : '') +
       ((MEDS.pages || []).length ? '<h2>Compare and look up</h2><div class="sit-list">' + MEDS.pages.map(function (p) { return '<a class="row sit" href="#/meds/' + esc(p.id) + '">' + icon(p.icon, 'sit__ico') + '<span><h3>' + esc(p.title) + '</h3><p>' + esc(p.sum) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>'; }).join('') + '</div>' : '') +
@@ -1382,7 +1384,7 @@
   };
   function equivView() {
     var q = MEDS.equiv;
-    return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(q.title) + '</h1><p>' + esc(q.base) + '</p></header>' + gBanner(true) + gCheck(q.check) +
+    return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(q.title) + '</h1><p>' + esc(q.base) + '</p>' + presentLink('m-equivalents', q.title) + '</header>' + gBanner(true) + gCheck(q.check) +
       q.groups.map(function (g) {
         return '<h2>' + esc(g[0]) + '</h2><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Dose equivalent (mg)</th></tr></thead><tbody>' + g[1].map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       }).join('') + gFoot() + '</div>';
@@ -1397,6 +1399,27 @@
   (MEDS.pages || []).forEach(function (p) { SEARCH_INDEX.push({ title: p.title, text: (p.sum + ' ' + p.blocks.map(gFlat).join(' ')).replace(/\*\*/g, ''), href: '#/meds/' + p.id, kind: 'Med' }); });
   if (window.GDocs && GDocs.ready) SEARCH_INDEX.push({ title: 'Google account', text: 'Sign in with Google, sign out, use another account, save to Google Docs, export, Drive', href: '#/about', kind: 'Settings' });
   if (MEDS.equiv.title) SEARCH_INDEX.push({ title: MEDS.equiv.title, text: MEDS.equiv.base + ' ' + MEDS.equiv.groups.map(function (g) { return g[1].map(function (r) { return r[0]; }).join(' '); }).join(' '), href: '#/meds/equivalents', kind: 'Med' });
+
+  /* ----- Present mode (v0.12.0): slides in js/talks.js, the screen itself in js/present.js (the engine from Kaplan Study) ----- */
+  function presentLink(id, what) { return '<p class="g-present"><a class="btn btn--solid" href="#/present/' + esc(id) + '" aria-label="Present ' + esc(what) + ' as slides">' + icon('screen', 'btn-ico') + 'Present</a><span>Shows this page as slides.</span></p>'; }
+  function presentAll() { return '<p class="g-present"><a class="btn" href="#/present">' + icon('screen', 'btn-ico') + 'Present</a><span>Show a topic as slides, for a report or a teaching session.</span></p>'; }
+  var talkView = { key: null, cleanup: null };
+  function endTalk() { var f = talkView.cleanup; talkView.key = null; talkView.cleanup = null; if (f) f(); }
+  window.SP = { _app: {
+    store: store, esc: esc, fmt: rich, plain: function (s) { return String(s == null ? '' : s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[\[(.+?)\]\]/g, '$1'); },
+    main: main, view: talkView, route: function () { route(); }, setView: function (key, html) { talkView.key = key; main.innerHTML = html; },
+    block: gBlock, list: gList, check: gCheck, medClass: medClsName, icon: icon, aidNote: AID_NOTE,
+    APP: APP_NAME, BOOK: APP_NAME, ATTRIBUTION: ATTRIBUTION,
+    talkSlides: Talks.slides, talkName: function (talk) { return talk.over; }, talkUrl: function (talk) { return '#/present/' + talk.id; }, talkExit: function (talk, sec) { return sec || talk.back; }
+  } };
+  TITLES.present = 'Present';
+  VIEWS.present = function (id) { return !id ? Talks.index() : Talks.get(id) ? '<div class="wrap page"><p class="muted">Opening the slides…</p></div>' : missingView(); };
+  AFTER.present = function (id, at) {
+    var talk = id && Talks.get(id); if (!talk) return;
+    if (window.SP.chapterRoutes) window.SP.chapterRoutes.present(talk, at);
+    else talkView.key = 'missing';   // js/present.js is still loading: it opens this page again when it is in
+  };
+  SEARCH_INDEX.push({ title: 'Present mode', text: 'Show a protocol or medicine as slides, slideshow, teaching, report, presenter window, PowerPoint, projector', href: '#/present', kind: 'Screen' });
 
   /* ----- Tabs still to build (placeholders so the shell shows the whole plan) ----- */
   var COMING = {
@@ -1433,7 +1456,7 @@
   }
   function route(opts) {
     opts = opts || {};
-    closeSuggest(); closeDrawer();
+    closeSuggest(); closeDrawer(); endTalk();
     var p = parts(), key = p.length ? p[0] : 'home', restoreY = null;
     if (!opts.keepScroll) {
       scrollMemo[scrollKey] = window.scrollY;                 // the page we are leaving

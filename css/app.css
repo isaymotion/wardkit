@@ -517,3 +517,29 @@ html.focus-mode .site-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom
 .gd__stack tbody th,.gd__stack td{padding:3px 0;border:0;background:none}
 .gd__stack td::before{content:attr(data-label) ": ";font-weight:700;color:var(--ink-2)}
 }
+
+/* ----- Present mode (v0.12.0): the shared part is css/present.css ----- */
+:root{--pm-a:var(--accent);--pm-b:var(--good)}
+.pm,body.pw{--warn:var(--bad);line-height:1.45}
+body.is-teaching{overflow:hidden}
+body.is-teaching .tabbar{display:none}
+.page__head .g-present{margin:14px 0 0}
+:root[data-theme="dark"]{--pm-a:var(--focus)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pm-a:var(--focus)}}
+.g-present .btn-ico{width:18px;height:18px;vertical-align:0;margin:0}
+.pm__body .gd__ul{margin:0 0 .7em}
+.pm__body>.gd__body{max-width:none}
+.pm__body>p:not([class]){margin:0 0 .6em}
+.pm__body .gd__body>p{margin:0 0 .6em}
+.pm__body .gd__body>:last-child{margin-bottom:0}
+.pm__body .callout{margin:.6em 0 0;padding:.6em 1em}
+.pm__body .gd__lines{columns:2 20em;column-gap:2em}
+.pm__body .gd__lines li{break-inside:avoid;margin:0;padding:.32em 0}
+.pm__body .gd__lines .is-sub{padding:.2em 0 .2em 1.1em}
+.pm__body .gd__med{margin:0}
+.pm__body .gd__row{padding:.5em 0}
+.pm__body .table-wrap{margin:0}
+.pm__body table{width:100%}
+.pm-see{margin:.8em 0 0;font-size:.86em;font-weight:600;color:var(--bad)}
+.pm-see::before{content:"! ";font-weight:800}
+.pm-ans .gd__ul{margin:0}

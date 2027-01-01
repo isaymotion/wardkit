@@ -11,6 +11,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 | Legal | Built (v0.1.0). Links into MHact; pocket cards read live from `/MHact/pocket.js` |
 | Scales | Built (v0.2.1): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS (YMRS and MoCA link only, copyrighted); `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
 | ACIU/ER protocols, Meds | Built (v0.8.0) from a senior resident's First Year Guide; `data/guide.js`. Not an approved MMWGH protocol: `verified: false` until her sign-off, and open points carry a `check` line shown as "To confirm". Additions that are not in her senior's guide use `extra` and are labelled on the page. v0.11.0 adds notes from ACIU rounds (`data/rounds.js`) and fuller medicine entries from Kaplan Study and Stahl (`data/meds-more.js`), each labelled with its source |
+| Present | Built (v0.12.0). Any ACIU/ER page, medicine, medicine table or whole group as full-screen slides, with a presenter window and PowerPoint export. `js/present.js`, `js/present-pptx.js`, `js/pptxgen.js` and `css/present.css` come from Kaplan Study; `js/talks.js` builds the slides from the guide data. Referrals, saved results and discharge checklists are never slides |
 | Discharge and social needs | Built (v0.4.0): MH Act readiness → MHact, social needs with referral pointers, handover; Done/N/A/Open, copy summary, save under a code label (`wardkit:v1:discharge.*`). MMWGH protocol items (follow-up interval, medicine supply, forms) to add |
 | Referrals and endorsement | Built (v0.10.0): messages to the ACIU senior, consultant and other units, endorsement and reassessment scripts, tick-and-edit admitting orders, and a case for PsychInterview. `js/refer.js` draws the screens; all wording, orders and missing-item rules are in `data/referrals.js`, **the same file as in case-psychinterview** (correct it once, copy it to the other repository). Full patient names are allowed here only: drafts use the key `wardkit:refer.drafts`, outside the backup, and are removed 24 hours after the last change |
 | By post | Planned (after Protocols) |
@@ -58,6 +59,8 @@ data/referrals.js       Referral wording, units, admitting orders and rules (win
 js/refer.js             Referrals and endorsement screens (window.Refer), started by js/app.js
 data/guide.js           ACIU/ER protocols and Meds tabs (window.GUIDE). No links to hospital Google files: the repo is public
 data/rounds.js          Pages and notes from ACIU rounds (adds to window.GUIDE). Load after guide.js. No patient details
+js/talks.js             Present mode: builds the slides from guide.js, rounds.js and meds-more.js
+js/present.js           Present mode: the slide screen, shared with Kaplan Study (with present-pptx.js, pptxgen.js, css/present.css)
 data/meds-more.js       Rounds notes, textbook notes and comparison tables for Meds. Load after rounds.js. If a drug fact is corrected in KaplanStudy or Stahl, check it here too
 data/discharge.js       Discharge tab: checklist sections and items (window.DISCHARGE; no law text)
 icons/                  icon-192.png, icon-512.png, icon-maskable-512.png (required),

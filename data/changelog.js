@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.12.0',
+    date: '2027-01-01',
+    title: 'Present mode: any topic as slides',
+    items: [
+      { type: 'feature', text: 'Tap Present on an ACIU/ER page or a medicine to show it as full-screen slides. Choose Short, Standard or Full on the first slide.', href: '#/protocols/agitated' },
+      { type: 'feature', text: 'Present a whole group in one talk, such as all antipsychotics or all emergencies, and leave out the topics you do not need.', href: '#/present' },
+      { type: 'feature', text: 'On a computer, a presenter window shows your notes, the next slide and a clock. You can also save the slides as a PowerPoint file.', href: '#/present' },
+      { type: 'update', text: '“To confirm” points stay on the slides at every length, and each slide says where its text comes from.' }
+    ]
+  },
+  {
     version: '0.11.1',
     date: '2027-01-01',
     title: 'Restraint note and orders',
