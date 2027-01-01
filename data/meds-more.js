@@ -18,7 +18,7 @@
     valproate: ['Watch liver enzymes. At about **4 times** the upper limit, stop at once and shift to another medicine.', 'Not for pregnant patients: congenital malformations, neural tube defects'],
     'lai-aripiprazole': ['400 mg, for patients who do not take oral medicine reliably', 'First try oral aripiprazole for 2 weeks to check tolerance. Then give the injection, and continue the oral medicine for another 2 weeks.', 'Watch for akathisia and EPS', 'Price quoted: 8,800 pesos for each injection (January 2027)'],
     'lai-fluphenazine': ['25 mg/mL, once a month or every 2 weeks'],
-    'lai-flupentixol': ['20 mg'],
+    'lai-flupentixol': ['20 mg', 'Memory aid: flupentixol has the letter **X**, so it is the **20**. Fluphenazine has no X: it is the 25.'],
     'lai-paliperidone': ['Named on rounds as “not effective”. See “To confirm” below.'],
     biperiden: ['For EPS: 2 mg'],
     diphenhydramine: ['50 mg', 'Given with haloperidol as a “cocktail” at PGH']
@@ -28,7 +28,7 @@
     lithium: ['The guide’s range of 0.5 to 1.5 is wider than the 0.6 to 1.2 given on rounds and in Kaplan.'],
     valproate: ['“4 times” is the number from rounds. NHS advice is stricter: stop valproate if liver function becomes abnormal, and check the prothrombin time. Ask your consultant which rule to use.'],
     risperidone: ['The US label studied 4 to 16 mg a day, but found doses above 6 mg (twice daily) no more effective, with more EPS. That supports the 6 mg limit.'],
-    'lai-flupentixol': ['The rounds note reads “20 mg (may X 20)”. The meaning is unclear, so it was left out. Confirm the dose and the ampoule strength: this medicine also comes as 100 mg/mL in some countries.'],
+    'lai-flupentixol': ['Read the ampoule before drawing up. MMWGH’s is 20 mg/mL in the guide, but this medicine also comes as 100 mg/mL in some countries.'],
     'lai-paliperidone': ['“Not effective” may describe local experience. In short trials, paliperidone palmitate improved symptoms more than placebo, and Kaplan and Stahl both list it for schizophrenia. Ask why it was said before you apply it.']
   };
 
