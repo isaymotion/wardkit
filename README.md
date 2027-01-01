@@ -10,7 +10,7 @@ Scales, meds monitoring, ACIU/ER protocols, Mental Health Act tools and discharg
 |---|---|
 | Legal | Built (v0.1.0). Links into MHact; pocket cards read live from `/MHact/pocket.js` |
 | Scales | Built (v0.2.1): BPRS, HAM-D 17, PHQ-9, GAD-7, CIWA-Ar, AIMS (YMRS and MoCA link only, copyrighted); `data/scales.js`; results under `wardkit:v1:scales.*`. Pending her clinical sign-off (`verified: false`) |
-| ACIU/ER protocols, Meds | Built (v0.8.0) from a senior resident's First Year Guide; `data/guide.js`. Not an approved MMWGH protocol: `verified: false` until her sign-off, and open points carry a `check` line shown as "To confirm". Additions that are not in her senior's guide use `extra` and are labelled on the page |
+| ACIU/ER protocols, Meds | Built (v0.8.0) from a senior resident's First Year Guide; `data/guide.js`. Not an approved MMWGH protocol: `verified: false` until her sign-off, and open points carry a `check` line shown as "To confirm". Additions that are not in her senior's guide use `extra` and are labelled on the page. v0.11.0 adds notes from ACIU rounds (`data/rounds.js`) and fuller medicine entries from Kaplan Study and Stahl (`data/meds-more.js`), each labelled with its source |
 | Discharge and social needs | Built (v0.4.0): MH Act readiness → MHact, social needs with referral pointers, handover; Done/N/A/Open, copy summary, save under a code label (`wardkit:v1:discharge.*`). MMWGH protocol items (follow-up interval, medicine supply, forms) to add |
 | Referrals and endorsement | Built (v0.10.0): messages to the ACIU senior, consultant and other units, endorsement and reassessment scripts, tick-and-edit admitting orders, and a case for PsychInterview. `js/refer.js` draws the screens; all wording, orders and missing-item rules are in `data/referrals.js`, **the same file as in case-psychinterview** (correct it once, copy it to the other repository). Full patient names are allowed here only: drafts use the key `wardkit:refer.drafts`, outside the backup, and are removed 24 hours after the last change |
 | By post | Planned (after Protocols) |
@@ -57,6 +57,8 @@ data/scales.js          Scales tab: items, bands, sources, flags (window.SCALES)
 data/referrals.js       Referral wording, units, admitting orders and rules (window.REFERRALS), shared with case-psychinterview. Load before guide.js
 js/refer.js             Referrals and endorsement screens (window.Refer), started by js/app.js
 data/guide.js           ACIU/ER protocols and Meds tabs (window.GUIDE). No links to hospital Google files: the repo is public
+data/rounds.js          Pages and notes from ACIU rounds (adds to window.GUIDE). Load after guide.js. No patient details
+data/meds-more.js       Rounds notes, textbook notes and comparison tables for Meds. Load after rounds.js. If a drug fact is corrected in KaplanStudy or Stahl, check it here too
 data/discharge.js       Discharge tab: checklist sections and items (window.DISCHARGE; no law text)
 icons/                  icon-192.png, icon-512.png, icon-maskable-512.png (required),
                         favicon-32.png, favicon-64.png, apple-touch-icon.png (recommended), icon.svg
@@ -96,12 +98,12 @@ Reusable CSS classes are in `css/app.css`: `btn`, `btn--solid`, `link-btn`, `fil
 
 - The app version is a semantic version string (for example `1.0.0`). It lives in `data/app-meta.js` (`version`), in the first entry of `data/changelog.js`, and in `sw.js` (`VERSION`).
 - `data/changelog.js` is newest first. Each entry is `{version, date, title, items:[{type, text}]}` where `date` is ISO `YYYY-MM-DD` and `type` is `feature`, `update`, `correction` or `content`. Write plain sentences, sentence-case titles, no emoji, and start an item with the feature name and a colon.
-- For every release: add the changelog entry at the top, update `version` in `data/app-meta.js`, set `VERSION` in `sw.js` to the same version (this makes returning users get the new files), and update "Latest version December 2026" in `index.html`, `data/app-meta.js` and this README.
+- For every release: add the changelog entry at the top, update `version` in `data/app-meta.js`, set `VERSION` in `sw.js` to the same version (this makes returning users get the new files), and update "Latest version January 2027" in `index.html`, `data/app-meta.js` and this README.
 - The unseen badge is keyed on the version string: visitors see a count of entries newer than the last version they opened on the What's new page.
 - Storage keys start with `wk:v1:`, and cache names start with `wardkit-`. All isaymotion apps share one origin (`isaymotion.github.io`), so keep both unique per app. Do not change them after release, or saved data will be lost.
 
 ## Attribution
 
-App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version January 2027. isaymotion@gmail.com
 
 A tool for the Psychiatry and Public Mental Health Residency Training Program, Mariveles Mental Wellness and General Hospital. Everything you enter stays on this device unless you export it or save it to your own Google Drive.

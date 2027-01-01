@@ -1197,6 +1197,7 @@
   function gBanner(short) {
     return GD.verified ? '' : short ? '<div class="callout callout--caution"><p class="callout__title">Pending Dr. Navarro’s review</p>From a senior’s guide, not an approved protocol. Check with your senior or consultant.</div>' : '<div class="callout callout--caution"><p class="callout__title">Pending Dr. Navarro’s review</p>From a senior resident’s first-year guide, not an approved MMWGH protocol. Check doses and orders with your senior or consultant. Items marked “To confirm” are blank, unclear or different from the drug label.</div>';
   }
+  function gMixBanner(from) { return '<div class="callout callout--caution"><p class="callout__title">Pending Dr. Navarro’s review</p>' + from + ' This is not an approved MMWGH protocol. Check doses and orders with your senior or consultant.</div>'; }
   function gFoot() { return '<h2>Source</h2><div class="prose small"><p>' + esc(GD.source || '') + '</p></div>' + AID_NOTE; }
   function gList(items) {
     return '<ul class="gd__ul">' + items.map(function (i) {
@@ -1209,10 +1210,10 @@
     if (b.ul) return gList(b.ul);
     if (b.note) return '<div class="callout">' + gText(b.note) + '</div>';
     if (b.check) return gCheck(b.check);
-    if (b.table) return '<div class="table-wrap"><table><thead><tr>' + b.table.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + b.table.rows.map(function (r) {
-      return '<tr>' + r.map(function (c, i) { return i ? '<td>' + gText(c) + '</td>' : '<th scope="row">' + gText(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    if (b.table) return '<div class="table-wrap' + (b.table.head.length > 3 ? ' gd__stack' : '') + '"><table><thead><tr>' + b.table.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + b.table.rows.map(function (r) {
+      return '<tr>' + r.map(function (c, i) { return i ? '<td data-label="' + esc(b.table.head[i]) + '">' + gText(c) + '</td>' : '<th scope="row">' + gText(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     if (b.tool) return gTool(b.tool);
-    if (b.extra) return '<section class="gd__extra"><p class="gd__tag">Suggested addition, not in the senior’s guide</p><h3>' + esc(b.extra.title) + '</h3>' + b.extra.blocks.map(function (x) {
+    if (b.extra) return '<section class="gd__extra"><p class="gd__tag">' + esc(b.extra.tag || 'Suggested addition, not in the senior’s guide') + '</p><h3>' + esc(b.extra.title) + '</h3>' + b.extra.blocks.map(function (x) {
       return x.links ? '<p class="gd__inline">' + x.links.map(function (l) { return '<a href="' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</p>' : gBlock(x); }).join('') + gSrc(b.extra.src) + '</section>';
     if (b.refer) return '<section class="card gd__order"><h3>' + esc(b.refer.title) + '</h3>' + (b.refer.text ? '<p>' + gText(b.refer.text) + '</p>' : '') + '<div class="rf__pick">' + b.refer.to.map(function (l) { return '<a class="btn" href="#/refer/' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</div></section>';
     if (b.links) return '<h2>Related</h2><div class="mh-links">' + b.links.map(function (l) { return '<a class="btn" href="' + esc(l[0]) + '">' + esc(l[1]) + '</a>'; }).join('') + '</div>';
@@ -1225,6 +1226,7 @@
   }
   /* Small calculators. Nothing typed here is saved. OPU and reassessment days: Monday to Friday except Thursday (from the guide). */
   function gTool(k) {
+    if (k === 'anc') return '<section class="card gd__tool" data-tool="anc"><h3>ANC calculator</h3><p class="muted small">ANC = WBC × neutrophils % × 10. Nothing you type is saved.</p><div class="gd__fields"><label class="field"><span>WBC (×10⁹/L)</span><input type="number" inputmode="decimal" min="0" step="any" data-in="wbc"></label><label class="field"><span>Neutrophils or segmenters (%)</span><input type="number" inputmode="decimal" min="0" max="100" step="any" data-in="neu"></label><label class="field"><span>Bands or stabs (%), if reported</span><input type="number" inputmode="decimal" min="0" max="100" step="any" data-in="band"></label></div><p role="status" data-out></p></section>';
     if (k === 'mentzer') return '<section class="card gd__tool" data-tool="mentzer"><h3>Mentzer index</h3><div class="gd__fields"><label class="field"><span>MCV (fL)</span><input type="number" inputmode="decimal" min="0" step="any" data-in="mcv"></label><label class="field"><span>RBC (million/µL, same as ×10¹²/L)</span><input type="number" inputmode="decimal" min="0" step="any" data-in="rbc"></label></div><p role="status" data-out></p></section>';
     return '<section class="card gd__tool" data-tool="' + k + '"><h3>' + (k === 'reassess' ? 'Find the reassessment date' : 'Find the follow-up date') + '</h3><div class="gd__fields"><label class="field"><span>' + (k === 'reassess' ? 'Date of transfer' : 'Date of discharge') + '</span><input type="date" data-in="date" value="' + todayISO() + '"></label></div><p role="status" data-out></p></section>';
   }
@@ -1241,9 +1243,26 @@
     var last = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate();
     return new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), last));
   }
+  function ancText(wbc, neu, band) {   // cut-offs: ACIU rounds (2,000 and 1,500) beside the US clozapine label (1,500, 1,000 and 500)
+    var w = parseFloat(wbc), n = parseFloat(neu), b = band === '' ? 0 : parseFloat(band);
+    if (!(w > 0) || !(n >= 0) || !(b >= 0)) return 'Enter the WBC and the neutrophils.';
+    if (w > 100) return 'Check the WBC. Enter it in ×10⁹/L: 5,000 per µL is 5.0.';
+    var frac = n > 0 && n <= 1;   // some labs print 0.65 for 65%
+    if (frac) { n *= 100; if (b <= 1) b *= 100; }
+    if (n + b > 100) return 'Check the percentages. Together they cannot be above 100.';
+    var a = Math.round(w * (n + b) * 10);
+    var say = a < 500 ? ['Below 500: severe neutropenia', 'US label: **stop clozapine**, count daily, and get a hematology consult. Call your consultant now.']
+      : a < 1000 ? ['500 to 999: moderate neutropenia', 'US label: **interrupt clozapine**, count daily, and get a hematology consult. Call your consultant now.']
+      : a <= 1500 ? ['1,500 or below', 'Rounds: **shift to another medicine**. US label: below 1,500, repeat within 24 hours, then count 3 times a week. Call your consultant today.']
+      : a < 2000 ? ['Below 2,000', 'Rounds: **repeat the CBC**, and consider another medicine. Tell your senior.']
+      : ['2,000 or above', 'Above the cut-off given on rounds. Continue the usual schedule.'];
+    return '<strong>ANC ' + a.toLocaleString('en-US') + ' per µL</strong>. ' + esc(say[0]) + '.<br>' + gText(say[1]) + (frac ? '<br><span class="muted">' + esc(neu) + ' was read as ' + Math.round(n * 10) / 10 + '%.</span>' : '') +
+      '<br><span class="muted">Fever, sore throat or mouth sores on clozapine: urgent CBC, whatever the last count was.</span>';
+  }
   function gRunTool(box) {
     var k = box.getAttribute('data-tool'), out = box.querySelector('[data-out]');
     function val(n) { return box.querySelector('[data-in="' + n + '"]').value; }
+    if (k === 'anc') { out.innerHTML = ancText(val('wbc'), val('neu'), val('band')); return; }
     if (k === 'mentzer') {
       var a = parseFloat(val('mcv')), b = parseFloat(val('rbc'));
       if (!(a > 0 && b > 0)) { out.textContent = 'Enter both values.'; return; }
@@ -1263,12 +1282,13 @@
     out.innerHTML = (k === 'reassess' ? line('Reassess', new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3))
       : line('1 month', gMonthOn(d)) + '<br>' + line('2 weeks (HAMA)', new Date(d.getFullYear(), d.getMonth(), d.getDate() + 14))) + '<br><span class="muted">Holidays are not checked.</span>';
   }
-  AFTER.protocols = function () { Array.prototype.forEach.call(main.querySelectorAll('.gd__tool'), gRunTool); };
+  AFTER.meds = AFTER.protocols = function () { Array.prototype.forEach.call(main.querySelectorAll('.gd__tool'), gRunTool); };
   main.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-mentzer]') : null; if (b) Refer.mentzer(b.getAttribute('data-mentzer')); });
   main.addEventListener('input', function (e) { var b = e.target.closest ? e.target.closest('.gd__tool') : null; if (b) gRunTool(b); });
   function gFlat(b) {   // plain words for search
     if (b.extra) return b.extra.title + ' ' + b.extra.blocks.map(gFlat).join(' ');
     if (b.table) return b.table.rows.map(function (r) { return r.join(' '); }).join(' ');
+    if (b.tool === 'anc') return 'ANC calculator absolute neutrophil count WBC clozapine';
     if (b.tool === 'mentzer') return 'Mentzer index calculator MCV RBC';
     if (b.order) return b.order.title + ' ' + b.order.lines.join(' ');
     if (b.ul) return b.ul.map(function (i) { return typeof i === 'string' ? i : i.t + ' ' + i.sub.join(' '); }).join(' ');
@@ -1281,17 +1301,17 @@
     if (id) {
       var pg = gPage(id); if (!pg) return missingView();
       return '<div class="wrap page gd">' + crumb('#/protocols', 'ACIU/ER protocols') + '<header class="page__head"><h1>' + esc(pg.title) + '</h1><p>' + esc(pg.sum) + '</p>' + (window.GDocs && GDocs.ready ? '<p class="gd__save">' + GDocs.button('data-gdoc="guide"') + '</p>' : '') + '</header>' +
-        (pg.extra ? '<div class="callout callout--caution"><p class="callout__title">Suggested addition, not in the senior’s guide</p>Pending Dr. Navarro’s review. This is general information and not an MMWGH protocol. Call your senior or consultant.</div>' : gBanner(true)) +
-        '<div class="gd__body">' + pg.blocks.map(gBlock).join('') + '</div>' + (pg.extra ? '<h2>Source</h2>' + gSrc(pg.src) + AID_NOTE : gFoot()) + '</div>';
+        (pg.extra ? '<div class="callout callout--caution"><p class="callout__title">Suggested addition, not in the senior’s guide</p>Pending Dr. Navarro’s review. This is general information and not an MMWGH protocol. Call your senior or consultant.</div>' : pg.rounds ? gMixBanner('From ward rounds, expanded from Kaplan and other sources. Each box says where it came from.') : gBanner(true)) +
+        '<div class="gd__body">' + pg.blocks.map(gBlock).join('') + '</div>' + (pg.extra ? '<h2>Source</h2>' + gSrc(pg.src) + AID_NOTE : pg.rounds ? '<h2>Source</h2><div class="prose small"><p>' + esc(GD.roundsSource) + '</p></div>' + AID_NOTE : gFoot()) + '</div>';
     }
     return '<div class="wrap page gd"><header class="page__head"><h1>ACIU/ER protocols</h1><p>What to do and what to write on duty at the ACIU and ER triage.</p></header>' + gBanner() +
       GD.groups.map(function (g) {
         return '<h2>' + esc(g[1]) + '</h2><div class="sit-list">' + GD.pages.filter(function (p) { return p.group === g[0]; }).map(function (p) {
-          return '<a class="row sit" href="#/protocols/' + esc(p.id) + '">' + icon(p.icon, 'sit__ico') + '<span><h3>' + esc(p.title) + (p.extra ? ' <span class="gd__flag gd__flag--add">Added</span>' : '') + '</h3><p>' + esc(p.sum) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>';
+          return '<a class="row sit" href="#/protocols/' + esc(p.id) + '">' + icon(p.icon, 'sit__ico') + '<span><h3>' + esc(p.title) + (p.extra ? ' <span class="gd__flag gd__flag--add">Added</span>' : p.rounds ? ' <span class="gd__flag gd__flag--add">Rounds</span>' : '') + '</h3><p>' + esc(p.sum) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>';
         }).join('') + '</div>';
       }).join('') +
       '<p><a class="btn" href="#/meds">Medicines and doses</a></p>' +
-      '<p class="muted"><span class="gd__flag gd__flag--add">Added</span> marks pages that are not in the senior’s guide.</p>' + AID_NOTE + '</div>';
+      '<p class="muted"><span class="gd__flag gd__flag--add">Added</span> marks pages that are not in the senior’s guide. <span class="gd__flag gd__flag--add">Rounds</span> marks pages from ward rounds, expanded from Kaplan.</p>' + AID_NOTE + '</div>';
   };
   main.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-copy-order]') : null; if (!b) return;
@@ -1322,20 +1342,35 @@
   var medCls = '';
   function medById(id) { for (var i = 0; i < MEDS.list.length; i++) if (MEDS.list[i].id === id) return MEDS.list[i]; return null; }
   function medClsName(c) { for (var i = 0; i < MEDS.classes.length; i++) if (MEDS.classes[i][0] === c) return MEDS.classes[i][1]; return c; }
+  function medBooks(b) {   // data/meds-more.js: textbook notes, kept apart from the guide and from rounds
+    if (!b) return '';
+    function row(label, a) { a = typeof a === 'string' ? [a] : a || []; return a.length ? '<div class="gd__row"><dt>' + label + '</dt><dd>' + (a.length > 1 ? gList(a) : gText(a[0])) + '</dd></div>' : ''; }
+    var src = [];
+    if (b.k) src.push(['https://isaymotion.github.io/KaplanStudy/#/drugs/' + b.k, 'Kaplan Study drug page']);
+    if (b.s) src.push(['https://isaymotion.github.io/Stahl/#/drugs/' + b.s, 'Stahl drug page']);
+    return '<h2>More from the books</h2><p class="muted small">Textbook ranges for study. They are not MMWGH orders.</p><dl class="card gd__med">' + row('Used for', b.use) + row('How it works', b.how) + row('Textbook dose', b.dose) + row('Side effects', b.se) + row('Monitor', b.mon) + row('Interactions', b.int) + row('Remember', b.tip) + '</dl>' + gSrc(src.concat(b.src || []));
+  }
+  function medBooksText(b) { return b ? [].concat(b.use, b.how, b.dose, b.se, b.mon, b.int, b.tip) : []; }
   TITLES.meds = 'Meds';
   VIEWS.meds = function (id) {
     if (id === 'equivalents') return equivView();
+    var mp = (MEDS.pages || []).filter(function (x) { return x.id === id; })[0];
+    if (mp) return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(mp.title) + '</h1><p>' + esc(mp.sum) + '</p></header>' + gMixBanner('Put together from ward rounds, the first-year guide, Kaplan, Stahl and drug labels.') +
+      '<div class="gd__body">' + mp.blocks.map(gBlock).join('') + '</div><h2>Source</h2>' + gSrc(mp.src) + AID_NOTE + '</div>';
     if (id) {
       var m = medById(id); if (!m) return missingView();
       function row(label, a) { return '<div class="gd__row"><dt>' + label + '</dt><dd>' + (a.length ? (a.length > 1 ? gList(a) : gText(a[0])) : '<span class="muted">Not in the guide</span>') + '</dd></div>'; }
-      return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(m.name) + '</h1><p>' + esc(medClsName(m.cls)) + '</p></header>' + gBanner(true) +
+      return '<div class="wrap page gd">' + crumb('#/meds', 'Meds') + '<header class="page__head"><h1>' + esc(m.name) + '</h1><p>' + esc(medClsName(m.cls)) + '</p></header>' + gMixBanner('The first card is from a senior’s guide. Notes from rounds and from books are labelled below it.') +
         '<dl class="card gd__med">' + row('Dose', m.dose) + row('Available as', m.forms) + row('Notes', m.notes) + row('Adverse effects', m.ae) + '</dl>' +
-        (m.check || []).map(gCheck).join('') + (m.blocks || []).map(gBlock).join('') + gFoot() + '</div>';
+        (m.rounds ? '<section class="gd__extra"><p class="gd__tag">From ACIU rounds, 1 January 2027</p>' + gList(m.rounds) + '</section>' : '') +
+        (m.check || []).map(gCheck).join('') + (m.blocks || []).filter(function (x) { return !x.links; }).map(gBlock).join('') + medBooks(m.books) +
+        (m.blocks || []).filter(function (x) { return x.links; }).map(gBlock).join('') + gFoot() + '</div>';
     }
     var cls = MEDS.classes.filter(function (c) { return !medCls || c[0] === medCls; });
-    return '<div class="wrap page gd"><header class="page__head"><h1>Meds</h1><p>Doses, formats available and adverse effects, as listed in the first-year guide.</p></header>' + gBanner() +
+    return '<div class="wrap page gd"><header class="page__head"><h1>Meds</h1><p>Doses, formats and adverse effects from the first-year guide, with notes from rounds, Kaplan and Stahl.</p></header>' + gBanner() +
       (MEDS.avoid ? '<h2>Medicines to avoid</h2><ul class="gd__ul">' + MEDS.avoid.map(function (a) { return '<li><strong>' + esc(a[0]) + ':</strong> <a href="#/meds/' + esc(a[2]) + '">' + esc(a[1]) + '</a>.</li>'; }).join('') + '</ul>' : '') +
       (MEDS.adjust ? '<h2>Adjusting doses</h2>' + gList(MEDS.adjust) : '') +
+      ((MEDS.pages || []).length ? '<h2>Compare and look up</h2><div class="sit-list">' + MEDS.pages.map(function (p) { return '<a class="row sit" href="#/meds/' + esc(p.id) + '">' + icon(p.icon, 'sit__ico') + '<span><h3>' + esc(p.title) + '</h3><p>' + esc(p.sum) + '</p></span><span class="sit__go" aria-hidden="true">›</span></a>'; }).join('') + '</div>' : '') +
       '<div class="filters" role="group" aria-label="Filter by class"><button type="button" class="filter" data-med-cls="" aria-pressed="' + (!medCls) + '">All</button>' + MEDS.classes.map(function (c) {
         return '<button type="button" class="filter" data-med-cls="' + esc(c[0]) + '" aria-pressed="' + (medCls === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
       cls.map(function (c) {
@@ -1358,7 +1393,8 @@
   });
   GD.pages.forEach(function (p) { SEARCH_INDEX.push({ title: p.title, text: (p.sum + ' ' + p.blocks.map(gFlat).join(' ')).replace(/\*\*/g, ''), href: '#/protocols/' + p.id, kind: 'Protocol' }); });
   if (MEDS.avoid) SEARCH_INDEX.push({ title: 'Medicines to avoid, adjusting doses', text: MEDS.avoid.map(function (a) { return a[0] + ': ' + a[1]; }).concat(MEDS.adjust || []).join(' ').replace(/\*\*/g, ''), href: '#/meds', kind: 'Med' });
-  MEDS.list.forEach(function (m) { SEARCH_INDEX.push({ title: m.name, text: [medClsName(m.cls)].concat(m.dose, m.forms, m.notes, m.ae, (m.blocks || []).map(gFlat).filter(Boolean)).join('; '), href: '#/meds/' + m.id, kind: 'Med' }); });
+  MEDS.list.forEach(function (m) { SEARCH_INDEX.push({ title: m.name, text: [medClsName(m.cls)].concat(m.dose, m.forms, m.notes, m.ae, m.rounds || [], medBooksText(m.books), (m.blocks || []).map(gFlat).filter(Boolean)).join('; ').replace(/\*\*/g, ''), href: '#/meds/' + m.id, kind: 'Med' }); });
+  (MEDS.pages || []).forEach(function (p) { SEARCH_INDEX.push({ title: p.title, text: (p.sum + ' ' + p.blocks.map(gFlat).join(' ')).replace(/\*\*/g, ''), href: '#/meds/' + p.id, kind: 'Med' }); });
   if (window.GDocs && GDocs.ready) SEARCH_INDEX.push({ title: 'Google account', text: 'Sign in with Google, sign out, use another account, save to Google Docs, export, Drive', href: '#/about', kind: 'Settings' });
   if (MEDS.equiv.title) SEARCH_INDEX.push({ title: MEDS.equiv.title, text: MEDS.equiv.base + ' ' + MEDS.equiv.groups.map(function (g) { return g[1].map(function (r) { return r[0]; }).join(' '); }).join(' '), href: '#/meds/equivalents', kind: 'Med' });
 

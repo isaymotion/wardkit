@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '0.11.0',
+    date: '2027-01-01',
+    title: 'Notes from ACIU rounds, and fuller medicine entries',
+    items: [
+      { type: 'content', text: 'New in ACIU/ER: history, mental status examination, delusions with questions in Tagalog, suicide risk, bipolar or schizoaffective, ego functions, substance use, and ACIU 2 reminders.', href: '#/protocols' },
+      { type: 'content', text: 'Medicine entries now have notes from rounds, plus dose ranges, side effects, monitoring and interactions from Kaplan and Stahl.', href: '#/meds' },
+      { type: 'content', text: 'New medicine tables: maximum doses, long-acting injections, EPS and NMS, and blood tests.', href: '#/meds/limits' },
+      { type: 'feature', text: 'ANC calculator for patients on clozapine.', href: '#/meds/clozapine' }
+    ]
+  },
+  {
     version: '0.10.3',
     date: '2026-12-29',
     title: 'Medicine notes moved to Meds',

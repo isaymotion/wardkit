@@ -7,7 +7,8 @@
      on the page as "To confirm". Delete the line once it is settled.
    - Never add links to hospital Google Docs or Sheets here: this app and its repository are public.
    - `extra` = a suggested addition that is NOT in the senior's guide. It always shows its own label and sources.
-     A page with extra:true is an addition from top to bottom (its sources are in `src`). No drug doses in additions.
+     A page with extra:true is an addition from top to bottom (its sources are in `src`). No drug doses in additions
+     on this page set. Textbook doses live in data/meds-more.js, where the page labels them as textbook ranges.
    Blocks: {h} heading, {p} text, {ul:[text | {t, sub:[]}]}, {order:{id, title, lines:[]}} copyable orders,
    {note}, {check}, {links:[[href, label]]} in-app links,
    {refer:{title, text, to:[[target or target/preset, label]]}} buttons that open js/refer.js,
